@@ -49,13 +49,6 @@ public interface AssetOwner extends AgentAbility {
 		}
 	}
 
-	/** Writes given variable costs to the corresponding output field
-	 * 
-	 * @param variableCostInEUR that are written to the output field */
-	default void writeVariableCost(double variableCostInEUR) {
-		store(Outputs.VariableCostsInEUR, variableCostInEUR);
-	}
-
 	/** Return the {@link AnnualCostCalculator} owned by the implementor - or <code>null</code> if annual cost reports are not
 	 * required.
 	 * 
@@ -71,7 +64,7 @@ public interface AssetOwner extends AgentAbility {
 	 * 
 	 * @param input not used
 	 * @param contracts not used */
-	default void reportIncome(ArrayList<Message> input, List<Contract> contracts) {
+	default void reportCostAndRevenue(ArrayList<Message> input, List<Contract> contracts) {
 		var costAndRevenueLogger = getCostAndRevenueLogger();
 		if (costAndRevenueLogger != null) {
 			store(Outputs.ReceivedMoneyInEUR, costAndRevenueLogger.getRevenueSinceLastCallInEUR());

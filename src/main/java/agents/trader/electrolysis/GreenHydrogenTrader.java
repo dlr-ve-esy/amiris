@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
 import accounting.AnnualCostCalculator;
+import accounting.AssetOwner;
+import accounting.CostAndRevenueLogger;
 import agents.electrolysis.Electrolyzer;
 import agents.forecast.MarketForecaster;
 import agents.markets.DayAheadMarket;
@@ -55,7 +57,7 @@ import util.Util.MessagePair;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class GreenHydrogenTrader extends Trader
-		implements FuelsTrader, PowerPlantScheduler, GreenHydrogenProducer, HydrogenSupportClient {
+		implements FuelsTrader, PowerPlantScheduler, GreenHydrogenProducer, HydrogenSupportClient, AssetOwner {
 	static final String ERR_MULTIPLE_TIMES = ": Cannot prepare Bids for multiple time steps";
 
 	/** Available products */
@@ -66,7 +68,7 @@ public class GreenHydrogenTrader extends Trader
 	}
 
 	@Input public static final GroupBuilder parameters = Make.newTree().add(FuelsTrader.fuelTypeParameter)
-			.addAs("Device", Electrolyzer.parameters).addAs("Refinancing", AnnualCostCalculator.parameters)
+			.addAs("Device", Electrolyzer.parameters).addAs(AnnualCostCalculator.GROUP_NAME, AnnualCostCalculator.parameters)
 			.addAs("Support", HydrogenSupportClient.parameters);
 
 	@Output
@@ -95,6 +97,7 @@ public class GreenHydrogenTrader extends Trader
 	private TimeStamp lastClearingTime;
 
 	private final AnnualCostCalculator annualCost;
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	private HydrogenPolicyRegistration registrationData;
 	private PolicyItem policyItem;
@@ -109,7 +112,7 @@ public class GreenHydrogenTrader extends Trader
 		fuelType = FuelsTrader.readFuelType(fromInput());
 		fuelData = new FuelData(fuelType);
 		electrolyzer = new Electrolyzer(fromInput().getGroup("Device"));
-		annualCost = AnnualCostCalculator.build(fromInput(), "Refinancing");
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 		registrationData = HydrogenSupportClient.getRegistration(fromInput().getOptionalGroup("Support"));
 
 		call(this::requestPpaInformation).on(GreenHydrogenProducer.Products.PpaInformationForecastRequest)
@@ -135,7 +138,18 @@ public class GreenHydrogenTrader extends Trader
 		call(this::digestSupportInfo).onAndUse(HydrogenSupportProvider.Products.SupportInfo);
 		call(this::sendSupportPayoutRequest).on(HydrogenSupportClient.Products.SupportPayoutRequest);
 		call(this::digestSupportPayout).onAndUse(HydrogenSupportProvider.Products.SupportPayout);
-		call(this::reportCosts).on(Products.AnnualCostReport);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
+		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+	}
+
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return annualCost;
+	}
+
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
 	}
 
 	/** Requests forecast of hydrogen prices from one contracted {@link FuelsMarket}
@@ -238,8 +252,9 @@ public class GreenHydrogenTrader extends Trader
 		lastHydrogenProducedInMWH = electrolyzer.calcProducedHydrogenOneHour(electrolyserDispatchInMWH,
 				award.beginOfDeliveryInterval);
 		store(OutputColumns.AwardedEnergyInMWH, award.supplyEnergyInMWH);
-		store(GreenHydrogenProducer.Outputs.ReceivedMoneyForElectricityInEUR,
-				award.supplyEnergyInMWH * award.powerPriceInEURperMWH);
+		double electricityRevenue = award.supplyEnergyInMWH * award.powerPriceInEURperMWH;
+		store(GreenHydrogenProducer.Outputs.ReceivedMoneyForElectricityInEUR, electricityRevenue);
+		costAndRevenueLogger.addRevenue(electricityRevenue);
 		store(GreenHydrogenProducer.Outputs.ConsumedElectricityInMWH, electrolyserDispatchInMWH);
 		store(AgentOutputs.ProducedHydrogenInMWH, lastHydrogenProducedInMWH);
 	}
@@ -262,6 +277,7 @@ public class GreenHydrogenTrader extends Trader
 		Message message = CommUtils.getExactlyOneEntry(messages);
 		double cost = readFuelBillMessage(message);
 		store(AgentOutputs.ReceivedMoneyForHydrogenInEUR, -cost);
+		costAndRevenueLogger.addRevenue(-cost);
 	}
 
 	/** Pay client according to PPA specification
@@ -273,17 +289,8 @@ public class GreenHydrogenTrader extends Trader
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		PpaInformation ppa = message.getDataItemOfType(PpaInformation.class);
 		double payment = ppa.yieldPotentialInMWH * ppa.priceInEURperMWH;
+		costAndRevenueLogger.addCost(payment);
 		fulfilNext(contract, new AmountAtTime(ppa.validAt, payment));
-		store(AgentOutputs.VariableCostsInEUR, payment);
-	}
-
-	/** Write annual costs to output
-	 * 
-	 * @param input not used
-	 * @param contracts not used */
-	protected void reportCosts(ArrayList<Message> input, List<Contract> contracts) {
-		store(AgentOutputs.InvestmentAnnuityInEUR, annualCost.calcInvestmentAnnuityInEUR(electrolyzer.getPeakPower(now())));
-		store(AgentOutputs.FixedCostsInEUR, annualCost.calcFixedCostInEUR(electrolyzer.getPeakPower(now())));
 	}
 
 	@Override
@@ -301,5 +308,15 @@ public class GreenHydrogenTrader extends Trader
 	private void sendSupportPayoutRequest(ArrayList<Message> messages, List<Contract> contracts) {
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		fulfilNext(contract, new AmountAtTime(lastClearingTime, lastHydrogenProducedInMWH));
+	}
+
+	@Override
+	public void logSupportPayment(double supportPaymentInEUR) {
+		costAndRevenueLogger.addRevenue(supportPaymentInEUR);
+	}
+
+	@Override
+	public double getInstalledCapacityInMW() {
+		return electrolyzer.getPeakPower(now());
 	}
 }

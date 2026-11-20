@@ -155,16 +155,19 @@ public class HouseholdPvTraderExternal extends FlexibilityTrader {
 	 * @param contracts not used */
 	private void digestAwards(ArrayList<Message> input, List<Contract> contracts) {
 		Message awards = CommUtils.getExactlyOneEntry(input);
-		AwardData awardData = awards.getDataItemOfType(AwardData.class);
-		biddingStrategist.updateStorage(awardData);
-		biddingStrategist.updateLoadHistory(awardData);
+		AwardData award = awards.getDataItemOfType(AwardData.class);
+		biddingStrategist.updateStorage(award);
+		biddingStrategist.updateLoadHistory(award);
 
-		store(OutputFields.AwardedDemandInMWH, awardData.demandEnergyInMWH);
-		store(OutputFields.AwardedSupplyInMWH, awardData.supplyEnergyInMWH);
+		costAndRevenueLogger.addRevenue(award.supplyEnergyInMWH * award.powerPriceInEURperMWH);
+		costAndRevenueLogger.addCost(award.demandEnergyInMWH * award.powerPriceInEURperMWH);
+
+		store(OutputFields.AwardedDemandInMWH, award.demandEnergyInMWH);
+		store(OutputFields.AwardedSupplyInMWH, award.supplyEnergyInMWH);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return 0;
 	}
 

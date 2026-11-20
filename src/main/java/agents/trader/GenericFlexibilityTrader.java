@@ -6,6 +6,9 @@ package agents.trader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import accounting.AnnualCostCalculator;
+import accounting.AssetOwner;
+import accounting.CostAndRevenueLogger;
 import agents.flexibility.BidSchedule;
 import agents.flexibility.GenericDevice;
 import agents.flexibility.dynamicProgramming.DispatchPlanningError;
@@ -45,7 +48,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * dynamic programming.
  * 
  * @author Felix Nitsch, Christoph Schimeczek, Johannes Kochems */
-public class GenericFlexibilityTrader extends Trader implements SensitivityForecastClient {
+public class GenericFlexibilityTrader extends Trader implements SensitivityForecastClient, AssetOwner {
 	static final String ERR_PLANNING = "Dispatch planning failed for: ";
 
 	static final String GROUP_DEVICE = "Device";
@@ -63,9 +66,8 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 	@Output
 	protected static enum Outputs {
 		/** Total received money in EUR */
-		ReceivedMoneyInEUR,
 		OfferedChargePriceInEURperMWH, OfferedDischargePriceInEURperMWH, AwardedChargeEnergyInMWH,
-		AwardedDischargeEnergyInMWH, StoredEnergyInMWH, VariableCostsInEUR, DispatchMultiplier,
+		AwardedDischargeEnergyInMWH, StoredEnergyInMWH, DispatchMultiplier,
 		/** Assumed electricity price in the next market clearing event based on forecast + flexibility dispatch */
 		ElectricityPricePredictionInEURperMWH
 	}
@@ -77,6 +79,7 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 	private final StateManager stateManager;
 	private final Optimiser strategist;
 	private BidSchedule bidSchedule;
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Instantiate a new {@link GenericFlexibilityTrader}
 	 * 
@@ -98,6 +101,7 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
+		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** Send registration information to {@link SensitivityForecastProvider}
@@ -218,12 +222,13 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 
 		device.transition(awards.beginOfDeliveryInterval, externalEnergyDeltaInMWH, OPERATION_PERIOD);
 
+		costAndRevenueLogger.addCost(costsInEUR);
+		costAndRevenueLogger.addRevenue(revenuesInEUR);
+
 		store(Outputs.AwardedDischargeEnergyInMWH, awardedDischargeEnergyInMWH);
 		store(Outputs.AwardedChargeEnergyInMWH, awardedChargeEnergyInMWH);
 		store(OutputColumns.AwardedEnergyInMWH, externalEnergyDeltaInMWH);
 		store(Outputs.StoredEnergyInMWH, device.getCurrentInternalEnergyInMWH());
-		store(Outputs.ReceivedMoneyInEUR, revenuesInEUR);
-		store(Outputs.VariableCostsInEUR, costsInEUR);
 	}
 
 	/** Send award total to {@link SensitivityForecastProvider}
@@ -235,5 +240,20 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		double effectiveSupplyPower = awards.supplyEnergyInMWH - awards.demandEnergyInMWH;
 		fulfilNext(contract, new AmountAtTime(awards.beginOfDeliveryInterval, effectiveSupplyPower));
+	}
+
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return null; // No annual cost reporting
+	}
+
+	@Override
+	public double getInstalledCapacityInMW() {
+		return 0; // No annual cost reporting
+	}
+
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
 	}
 }

@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.apache.commons.math3.analysis.polynomials.PolynomialFunction;
+import accounting.AnnualCostCalculator;
+import accounting.AssetOwner;
+import accounting.CostAndRevenueLogger;
 import agents.flexibility.BidSchedule;
 import agents.flexibility.GenericDevice;
 import agents.forecast.sensitivity.SensitivityForecastClient;
@@ -42,7 +45,7 @@ import util.Util;
 /** A Trader that operates a {@link GenericDevice} and uses a heuristic dispatch strategy based on sensitivity forecasts
  * 
  * @author Christoph Schimeczek */
-public class HeuristicStorageTrader extends Trader implements SensitivityForecastClient {
+public class HeuristicStorageTrader extends Trader implements SensitivityForecastClient, AssetOwner {
 	static final String GROUP_DEVICE = "Device";
 	static final String PARAM_PERIOD = "OperationPeriodInHours";
 	static final String PARAM_HORIZON = "PlanningHorizonInHours";
@@ -57,15 +60,15 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 	/** Output columns of {@link HeuristicStorageTrader} */
 	@Output
 	protected static enum Outputs {
-		ReceivedMoneyInEUR,
 		OfferedChargePriceInEURperMWH, OfferedDischargePriceInEURperMWH, AwardedChargeEnergyInMWH,
-		AwardedDischargeEnergyInMWH, StoredEnergyInMWH, VariableCostsInEUR
+		AwardedDischargeEnergyInMWH, StoredEnergyInMWH
 	}
 
 	private final TimeSpan operationPeriod;
 	private final GenericDevice device;
 	private final HeuristicMedian strategy;
 	private BidSchedule bidSchedule;
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Instantiates a {@link HeuristicStorageTrader}
 	 * 
@@ -84,6 +87,7 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
+		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** @return {@link HeuristicMedian} strategist created from input */
@@ -198,12 +202,13 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 
 		device.transition(awards.beginOfDeliveryInterval, externalEnergyDeltaInMWH, operationPeriod);
 
+		costAndRevenueLogger.addCost(costsInEUR);
+		costAndRevenueLogger.addRevenue(revenuesInEUR);
+
 		store(Outputs.AwardedDischargeEnergyInMWH, awardedDischargeEnergyInMWH);
 		store(Outputs.AwardedChargeEnergyInMWH, awardedChargeEnergyInMWH);
 		store(OutputColumns.AwardedEnergyInMWH, externalEnergyDeltaInMWH);
 		store(Outputs.StoredEnergyInMWH, device.getCurrentInternalEnergyInMWH());
-		store(Outputs.ReceivedMoneyInEUR, revenuesInEUR);
-		store(Outputs.VariableCostsInEUR, costsInEUR);
 	}
 
 	/** Send award total to {@link SensitivityForecastProvider}
@@ -215,5 +220,20 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		double effectiveSupplyPower = awards.supplyEnergyInMWH - awards.demandEnergyInMWH;
 		fulfilNext(contract, new AmountAtTime(awards.beginOfDeliveryInterval, effectiveSupplyPower));
+	}
+
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return null; // No annual cost reporting
+	}
+
+	@Override
+	public double getInstalledCapacityInMW() {
+		return 0; // No annual cost reporting
+	}
+
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
 	}
 }

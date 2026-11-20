@@ -202,12 +202,10 @@ public class HeatPumpTrader extends FlexibilityTrader {
 	 * @param contracts not used */
 	private void digestAwards(ArrayList<Message> input, List<Contract> contracts) {
 		Message awards = CommUtils.getExactlyOneEntry(input);
-		double awardedPower = awards.getDataItemOfType(AwardData.class).demandEnergyInMWH;
-		double powerPrice = awards.getDataItemOfType(AwardData.class).powerPriceInEURperMWH;
+		var award = awards.getDataItemOfType(AwardData.class);
 		TimePeriod currentTimeSegment = new TimePeriod(now().earlierByOne(), operationPeriod);
-		updateBuilding(awardedPower, currentTimeSegment);
-		double costs = powerPrice * awardedPower;
-		store(FlexibilityTrader.Outputs.VariableCostsInEUR, costs);
+		updateBuilding(award.demandEnergyInMWH, currentTimeSegment);
+		costAndRevenueLogger.addCost(award.powerPriceInEURperMWH * award.demandEnergyInMWH);
 	}
 
 	/** Updates the building temperature according to the awarded power and stores outputs
@@ -224,33 +222,31 @@ public class HeatPumpTrader extends FlexibilityTrader {
 				|| strategistType == HeatPumpStrategistType.MIN_COST_RC) {
 			building.updateBuildingTemperature(ambientTemperatureInC, solarRadiationInkWperM2, singleUnitPowerInKW);
 		}
+		store(OutputColumns.AwardedEnergyInMWH, awardedPower);
+
 		switch (strategistType) {
 			case INFLEXIBLE_FILE:
-				store(OutputColumns.AwardedEnergyInMWH, awardedPower);
 				store(OutputFields.COP, coefficientOfPerformance);
 				break;
 			case MIN_COST_FILE:
-				store(OutputColumns.AwardedEnergyInMWH, awardedPower);
 				store(OutputFields.COP, coefficientOfPerformance);
 				store(OutputFields.StoredEnergyInMWH, device.getCurrentEnergyInStorageInMWH());
 				break;
 			case MIN_COST_RC:
-				store(OutputColumns.AwardedEnergyInMWH, awardedPower);
 				store(OutputFields.COP, coefficientOfPerformance);
 				store(OutputFields.FinalRoomTemperatureInCelsius, building.getCurrentRoomTemperatureInC());
 				break;
 			case INFLEXIBLE_RC:
-				store(OutputColumns.AwardedEnergyInMWH, awardedPower);
 				store(OutputFields.COP, coefficientOfPerformance);
 				store(OutputFields.FinalRoomTemperatureInCelsius, building.getCurrentRoomTemperatureInC());
 				break;
 			default:
-				store(OutputColumns.AwardedEnergyInMWH, awardedPower);
+				break;
 		}
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return 0;
 	}
 

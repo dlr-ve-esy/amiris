@@ -134,19 +134,21 @@ public class LoadShiftingTrader extends FlexibilityTrader {
 				* (awardedChargePower + awardedDischargePower) + portfolio.getProlongingCosts(powerDelta, deliveryTime);
 		costs += variableShiftingCosts;
 		portfolio.updateEnergyShiftStorageLevelAndShiftTime(powerDelta);
+
+		costAndRevenueLogger.addRevenue(revenues);
+		costAndRevenueLogger.addCost(costs);
+
 		store(OutputFields.AwardedUpshiftPowerInMW, awardedChargePower);
 		store(OutputFields.AwardedDownshiftPowerInMW, -awardedDischargePower);
 		store(OutputFields.NetAwardedPowerInMW, powerDelta);
 		store(OutputFields.StoredMWH, portfolio.getCurrentEnergyShiftStorageLevelInMWH());
 		store(OutputFields.CurrentShiftTimeInH, portfolio.getCurrentShiftTimeInHours());
-		store(OutputFields.RevenuesInEUR, revenues);
-		store(OutputFields.CostsInEUR, costs);
 		store(OutputFields.VariableShiftingCostsInEUR, variableShiftingCosts);
 		store(OutputFields.ProfitInEUR, revenues - costs);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return portfolio.getPowerInMW();
 	}
 

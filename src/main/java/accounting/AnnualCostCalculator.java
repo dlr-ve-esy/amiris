@@ -12,11 +12,17 @@ import de.dlr.gitlab.fame.agent.input.Tree;
  * 
  * @author Christoph Schimeczek, Johannes Kochems */
 public class AnnualCostCalculator {
+	public static final String GROUP_NAME = "Refinancing";
+
+	private static final String PARAM_INVEST = "InvestmentExpensesInEURperMW";
+	private static final String PARAM_ANNUITY = "AnnuityFactor";
+	private static final String PARAM_FIXED_COST = "AnnualFixedCostsInEURperMW";
+
 	/** Input parameters used by {@link AnnualCostCalculator} */
 	public static final Tree parameters = Make.newTree().optional()
-			.add(Make.newDouble("InvestmentExpensesInEURperMW").optional(),
-					Make.newDouble("AnnuityFactor").optional(),
-					Make.newDouble("AnnualFixedCostsInEURperMW").optional())
+			.add(Make.newDouble(PARAM_INVEST).optional(),
+					Make.newDouble(PARAM_ANNUITY).optional(),
+					Make.newDouble(PARAM_FIXED_COST).optional())
 			.buildTree();
 
 	/** Investment expenses for power plant (in nominal terms) */
@@ -48,9 +54,9 @@ public class AnnualCostCalculator {
 	 * 
 	 * @param input ParameterData group matching structure of {@link #parameters} */
 	AnnualCostCalculator(ParameterData input) {
-		investmentExpensesInEURperMW = input.getDoubleOrDefault("InvestmentExpensesInEURperMW", 0.0);
-		annuityFactor = input.getDoubleOrDefault("AnnuityFactor", 0.0);
-		annualFixedCostsInEURperMW = input.getDoubleOrDefault("AnnualFixedCostsInEURperMW", 0.0);
+		investmentExpensesInEURperMW = input.getDoubleOrDefault(PARAM_INVEST, 0.0);
+		annuityFactor = input.getDoubleOrDefault(PARAM_ANNUITY, 0.0);
+		annualFixedCostsInEURperMW = input.getDoubleOrDefault(PARAM_FIXED_COST, 0.0);
 	}
 
 	/** Constructs a new AnnualCost item with default parameters */

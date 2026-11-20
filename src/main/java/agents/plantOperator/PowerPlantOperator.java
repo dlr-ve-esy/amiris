@@ -6,6 +6,8 @@ package agents.plantOperator;
 import java.util.ArrayList;
 import java.util.List;
 import accounting.AnnualCostCalculator;
+import accounting.AssetOwner;
+import accounting.CostAndRevenueLogger;
 import agents.trader.Trader;
 import communications.message.AmountAtTime;
 import communications.message.ContractualPayout;
@@ -24,7 +26,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 /** Handles communication of power plant operators with their contracting {@link Trader}
  * 
  * @author Christoph Schimeczek */
-public abstract class PowerPlantOperator extends Agent {
+public abstract class PowerPlantOperator extends Agent implements AssetOwner {
 	/** Available products */
 	@Product
 	public static enum Products {
@@ -32,11 +34,9 @@ public abstract class PowerPlantOperator extends Agent {
 		MarginalCost,
 		/** Forecasted cost(s) for the production of a given amount of energy at a specific time */
 		MarginalCostForecast,
-		/** Report annual costs (not sent to other agents, but calculated within operator class) */
-		AnnualCostReport,
 	}
 
-	@Input public static final GroupBuilder parameters = Make.newTree().addAs("Refinancing",
+	@Input public static final GroupBuilder parameters = Make.newTree().addAs(AnnualCostCalculator.GROUP_NAME,
 			AnnualCostCalculator.parameters);
 
 	/** Available output columns */
@@ -46,30 +46,24 @@ public abstract class PowerPlantOperator extends Agent {
 		AwardedEnergyInMWH,
 		/** Electricity offered for production */
 		OfferedEnergyInMWH,
-		/** Money received */
-		ReceivedMoneyInEUR,
-		/** Variable operation and maintenance costs */
-		VariableCostsInEUR,
-		/** Fixed operation and maintenance costs */
-		FixedCostsInEUR,
-		/** Annual share of investment cost */
-		InvestmentAnnuityInEUR,
 		/** Received support payments */
 		ReceivedSupportInEUR,
 	}
 
 	private final AnnualCostCalculator annualCost;
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Creates a {@link PowerPlantOperator}
 	 * 
 	 * @param dataProvider provides input from config file */
 	public PowerPlantOperator(DataProvider dataProvider) {
 		super(dataProvider);
-		annualCost = AnnualCostCalculator.build(fromInput(), "Refinancing");
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 
 		call(this::executeDispatch).onAndUse(PowerPlantScheduler.Products.DispatchAssignment);
 		call(this::digestPayment).onAndUse(PowerPlantScheduler.Products.Payout);
-		call(this::reportCosts).on(Products.AnnualCostReport);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
+		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** Runs power plant(s) according to received dispatch instructions
@@ -80,7 +74,7 @@ public abstract class PowerPlantOperator extends Agent {
 		AmountAtTime award = CommUtils.getExactlyOneEntry(input).getDataItemOfType(AmountAtTime.class);
 		store(OutputFields.AwardedEnergyInMWH, award.amount);
 		double variableCosts = dispatchPlants(award.amount, award.validAt);
-		store(OutputFields.VariableCostsInEUR, variableCosts);
+		costAndRevenueLogger.addCost(variableCosts);
 	}
 
 	/** Dispatches associated power plants to generate the specified awarded power
@@ -97,8 +91,8 @@ public abstract class PowerPlantOperator extends Agent {
 	protected void digestPayment(ArrayList<Message> input, List<Contract> contracts) {
 		Message message = CommUtils.getExactlyOneEntry(input);
 		ContractualPayout payout = message.getDataItemOfType(ContractualPayout.class);
-		store(OutputFields.ReceivedMoneyInEUR, payout.totalRevenuesInEUR);
 		digestPaymentPerPlant(payout.validAt, payout.totalRevenuesInEUR);
+		costAndRevenueLogger.addRevenue(payout.totalRevenuesInEUR);
 		store(OutputFields.ReceivedSupportInEUR, payout.supportInEUR);
 	}
 
@@ -108,15 +102,13 @@ public abstract class PowerPlantOperator extends Agent {
 	 * @param totalPaymentInEUR total money to be paid out to plant operator */
 	protected void digestPaymentPerPlant(TimeStamp dispatchTime, double totalPaymentInEUR) {}
 
-	/** Write annual costs to output
-	 * 
-	 * @param input not used
-	 * @param contracts not used */
-	protected void reportCosts(ArrayList<Message> input, List<Contract> contracts) {
-		store(OutputFields.InvestmentAnnuityInEUR, annualCost.calcInvestmentAnnuityInEUR(getInstalledCapacityInMW()));
-		store(OutputFields.FixedCostsInEUR, annualCost.calcFixedCostInEUR(getInstalledCapacityInMW()));
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return annualCost;
 	}
 
-	/** @return current installed capacity */
-	protected abstract double getInstalledCapacityInMW();
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
+	}
 }

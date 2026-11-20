@@ -167,7 +167,7 @@ public abstract class RenewablePlantOperator extends PowerPlantOperator {
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return getInstalledPowerAtTimeInMW(now());
 	}
 }

@@ -47,7 +47,7 @@ public abstract class FlexibilityTrader extends Trader implements DamForecastCli
 		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 
 		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
-		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	@Override

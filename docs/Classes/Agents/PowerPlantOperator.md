@@ -13,7 +13,7 @@ Action definition of MarginalCost send-out and their calculation are handled in 
 
 # Dependencies
 
-None
+* [AssetOwner](../Abilities/AssetOwner.md)
 
 # Input from file
 
@@ -29,28 +29,28 @@ Also see derived agents.
 
 * `AwardedEnergyInMWH` Awarded energy in MWh
 * `OfferedEnergyInMWH` Offered energy in MWh
-* `ReceivedMoneyInEUR` Received money in EUR
-* `VariableCostsInEUR` Variable cost in EUR
-* `FixedCostsInEUR` fixed operation and maintenance cost in EUR
-* `InvestmentAnnuityInEUR` annuity of invest cost over expected lifetime in EUR
+
+See also [AssetOwner](../Abilities/AssetOwner.md)
 
 # Contracts
 
 * TraderWithClients send DispatchAssignment and Payout data.
 
-Also see derived agents.
+Also see derived agents and [AssetOwner](../Abilities/AssetOwner.md).
 
 # Available Products
 
 * `MarginalCost` the marginal cost(s) of the power plant(s) - associated actions defined in child classes.
 * `MarginalCostForecast` a forecast for the marginal cost(s) of the power plant(s) - associated actions defined in child classes.
-* `AnnualCostReport` report annual costs (not sent to other agents, but used for internal calculations)
 
-Also see derived agents.
+Also see derived agents and [AssetOwner](../Abilities/AssetOwner.md).
 
 # Submodules
 
-None, see derived agents
+* [AnnualCostCalculator](../Modules/AnnualCostCalculator.md)
+* [CostAndRevenueLogger](../Modules/CostAndRevenueLogger.md)
+
+Also see derived agents.
 
 # Messages
 

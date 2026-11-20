@@ -87,7 +87,7 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
-		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** @return {@link HeuristicMedian} strategist created from input */

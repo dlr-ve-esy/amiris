@@ -101,7 +101,7 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
-		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** Send registration information to {@link SensitivityForecastProvider}

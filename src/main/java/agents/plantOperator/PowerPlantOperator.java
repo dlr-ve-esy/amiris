@@ -63,7 +63,7 @@ public abstract class PowerPlantOperator extends Agent implements AssetOwner {
 		call(this::executeDispatch).onAndUse(PowerPlantScheduler.Products.DispatchAssignment);
 		call(this::digestPayment).onAndUse(PowerPlantScheduler.Products.Payout);
 		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
-		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	/** Runs power plant(s) according to received dispatch instructions

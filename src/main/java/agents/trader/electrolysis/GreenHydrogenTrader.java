@@ -139,7 +139,7 @@ public class GreenHydrogenTrader extends Trader
 		call(this::sendSupportPayoutRequest).on(HydrogenSupportClient.Products.SupportPayoutRequest);
 		call(this::digestSupportPayout).onAndUse(HydrogenSupportProvider.Products.SupportPayout);
 		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
-		call(this::reportIncome).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
 	@Override

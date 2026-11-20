@@ -54,6 +54,7 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 
 	@Input public static final GroupBuilder parameters = Make.newTree()
 			.addAs(GROUP_DEVICE, GenericDevice.parameters)
+			.addAs(AnnualCostCalculator.GROUP_NAME, AnnualCostCalculator.parameters)
 			.add(Make.newDouble(PARAM_PERIOD)).add(Make.newDouble(PARAM_HORIZON)).add(Make.newDouble(PARAM_SCHEDULE))
 			.add(Make.newDouble(PARAM_PREFACTORS).list());
 
@@ -64,11 +65,13 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		AwardedDischargeEnergyInMWH, StoredEnergyInMWH
 	}
 
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
+	private final AnnualCostCalculator annualCost;
+
 	private final TimeSpan operationPeriod;
 	private final GenericDevice device;
 	private final HeuristicMedian strategy;
 	private BidSchedule bidSchedule;
-	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Instantiates a {@link HeuristicStorageTrader}
 	 * 
@@ -79,6 +82,7 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		device = new GenericDevice(fromInput().getGroup(GROUP_DEVICE));
 		operationPeriod = new TimeSpan(Math.round(fromInput().getDouble(PARAM_PERIOD) * Constants.STEPS_PER_HOUR));
 		strategy = createStrategist(fromInput());
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 
 		call(this::registerAtForecaster).on(SensitivityForecastClient.Products.ForecastRegistration);
 		call(this::requestElectricityForecast).on(SensitivityForecastClient.Products.SensitivityRequest)
@@ -87,6 +91,7 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
 		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
@@ -224,12 +229,12 @@ public class HeuristicStorageTrader extends Trader implements SensitivityForecas
 
 	@Override
 	public AnnualCostCalculator getAnnualCostCalculator() {
-		return null; // No annual cost reporting
+		return annualCost;
 	}
 
 	@Override
 	public double getInstalledCapacityInMW() {
-		return 0; // No annual cost reporting
+		return (device.getExternalChargingPowerInMW(now()) + device.getExternalDischargingPowerInMW(now())) / 2.;
 	}
 
 	@Override

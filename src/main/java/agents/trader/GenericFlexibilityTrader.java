@@ -60,7 +60,8 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 			.addAs(GROUP_DEVICE, GenericDevice.parameters)
 			.addAs(GROUP_ASSESSMENT, AssessmentFunctionBuilder.parameters)
 			.addAs(GROUP_STATES, StateManagerBuilder.parameters)
-			.addAs(GROUP_BIDS, BidSchedulerBuilder.parameters);
+			.addAs(GROUP_BIDS, BidSchedulerBuilder.parameters)
+			.addAs(AnnualCostCalculator.GROUP_NAME, AnnualCostCalculator.parameters);
 
 	/** Output columns of {@link GenericFlexibilityTrader}s */
 	@Output
@@ -74,12 +75,14 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 
 	private static final TimeSpan OPERATION_PERIOD = new TimeSpan(1, Interval.HOURS);
 
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
+	private final AnnualCostCalculator annualCost;
+
 	private final GenericDevice device;
 	private final AssessmentFunction assessmentFunction;
 	private final StateManager stateManager;
 	private final Optimiser strategist;
 	private BidSchedule bidSchedule;
-	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Instantiate a new {@link GenericFlexibilityTrader}
 	 * 
@@ -88,6 +91,7 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 	public GenericFlexibilityTrader(DataProvider dataProvider) throws MissingDataException {
 		super(dataProvider);
 
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 		device = new GenericDevice(fromInput().getGroup(GROUP_DEVICE));
 		assessmentFunction = AssessmentFunctionBuilder.build(fromInput().getGroup(GROUP_ASSESSMENT), device);
 		stateManager = StateManagerBuilder.build(device, assessmentFunction, fromInput().getGroup(GROUP_STATES));
@@ -101,6 +105,7 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 		call(this::prepareBids).on(DayAheadMarketTrader.Products.Bids).use(DayAheadMarket.Products.GateClosureInfo);
 		call(this::digestAwards).onAndUse(DayAheadMarket.Products.Awards);
 		call(this::sendAward).on(SensitivityForecastClient.Products.NetAward).use(DayAheadMarket.Products.Awards);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
 		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
@@ -244,12 +249,12 @@ public class GenericFlexibilityTrader extends Trader implements SensitivityForec
 
 	@Override
 	public AnnualCostCalculator getAnnualCostCalculator() {
-		return null; // No annual cost reporting
+		return annualCost;
 	}
 
 	@Override
 	public double getInstalledCapacityInMW() {
-		return 0; // No annual cost reporting
+		return (device.getExternalChargingPowerInMW(now()) + device.getExternalDischargingPowerInMW(now())) / 2.;
 	}
 
 	@Override

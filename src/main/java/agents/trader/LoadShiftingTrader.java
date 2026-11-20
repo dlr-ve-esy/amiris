@@ -44,8 +44,8 @@ public class LoadShiftingTrader extends FlexibilityTrader {
 	@Output
 	private static enum OutputFields {
 		OfferedUpshiftPowerInMW, OfferedDownshiftPowerInMW, OfferedPriceInEURperMWH, AwardedUpshiftPowerInMW,
-		AwardedDownshiftPowerInMW, NetAwardedPowerInMW, StoredMWH, CurrentShiftTimeInH, RevenuesInEUR, CostsInEUR,
-		VariableShiftingCostsInEUR, ProfitInEUR, VariableShiftingCostsFromOptimiserInEUR
+		AwardedDownshiftPowerInMW, NetAwardedPowerInMW, StoredMWH, CurrentShiftTimeInH, VariableShiftingCostsInEUR,
+		ProfitInEUR, VariableShiftingCostsFromOptimiserInEUR
 	}
 
 	private final LoadShiftingPortfolio portfolio;

@@ -2,6 +2,10 @@
 
 SPDX-License-Identifier: Apache-2.0 -->
 # Changelog
+## [5.2.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.2.0) - tba
+### Added
+- Add new Ability `AssetOwner` #280 (@dlr-cjs)
+
 ## [5.1.1](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.1) - 2026-11-26
 ### Fixed
 - Fix syntax error in schema.yaml #283 (@dlr-ach, @dlr-cjs)
@@ -16,7 +20,6 @@ SPDX-License-Identifier: Apache-2.0 -->
 - `ElectrolysisTraderSensitivity`: Implement new agent #255 (@dlr-cjs, @dlr_jk)
 - Add `VariableCostInEURperMWH` to `ElectrolysisTrader`s #255 (@dlr-cjs, @dlr_jk)
 - Policy: Add remuneration switch for hours with negative prices #271 #275 (@dlr_jk, @dlr-cjs)
-- Add new Ability `AssetOwner` #280 (@dlr-cjs)
 - CI: check update of `codemeta.json` on release #278 (@dlr-cjs)
 
 ### Removed

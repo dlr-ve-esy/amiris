@@ -6,6 +6,9 @@ package agents.trader.electrolysis;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import accounting.AnnualCostCalculator;
+import accounting.AssetOwner;
+import accounting.CostAndRevenueLogger;
 import agents.electrolysis.Electrolyzer;
 import agents.electrolysis.sensitivity.ElectrolyzerStrategist;
 import agents.electrolysis.sensitivity.Strategist;
@@ -53,7 +56,7 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Christoph Schimeczek, Johannes Kochems */
 public class ElectrolysisTraderSensitivity extends Agent
-		implements DayAheadMarketTrader, SensitivityForecastClient, FuelsTrader, HydrogenSupportClient {
+		implements DayAheadMarketTrader, SensitivityForecastClient, FuelsTrader, HydrogenSupportClient, AssetOwner {
 	static final String ERR_PLANNING = "Dispatch planning failed for: ";
 
 	static final String GROUP_DEVICE = "Device";
@@ -63,7 +66,8 @@ public class ElectrolysisTraderSensitivity extends Agent
 	@Input public static final GroupBuilder parameters = Make.newTree().add(FuelsTrader.fuelTypeParameter)
 			.addAs(GROUP_DEVICE, Electrolyzer.parameters)
 			.addAs(GROUP_DISPATCH, Strategist.parameters)
-			.addAs(GROUP_SUPPORT, HydrogenSupportClient.parameters);
+			.addAs(GROUP_SUPPORT, HydrogenSupportClient.parameters)
+			.addAs(AnnualCostCalculator.GROUP_NAME, AnnualCostCalculator.parameters);
 
 	private static final TimeSpan OPERATION_PERIOD = new TimeSpan(1, Interval.HOURS);
 
@@ -82,19 +86,22 @@ public class ElectrolysisTraderSensitivity extends Agent
 		VariableCostsInEUR,
 	}
 
+	private final AnnualCostCalculator annualCost;
+	private final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
+
 	private final String fuelType;
 	private final FuelData fuelData;
 	private HydrogenPolicyRegistration registrationData;
 	private BidSchedule bidSchedule;
 
 	/** Electrolyzer device used for hydrogen production */
-	protected final Electrolyzer electrolyzer;
-	protected final ElectrolyzerStrategist strategist;
+	private final Electrolyzer electrolyzer;
+	private final ElectrolyzerStrategist strategist;
 
 	/** Amount of hydrogen produced based on the last electricity price clearing */
-	protected double lastProducedHydrogenInMWH = 0;
+	private double lastProducedHydrogenInMWH = 0;
 	/** First TimeStamp of the last electricity price clearing interval */
-	protected TimeStamp lastClearingTime;
+	private TimeStamp lastClearingTime;
 
 	/** Creates a new {@link ElectrolysisTraderSensitivity} based on given input parameters
 	 * 
@@ -108,6 +115,8 @@ public class ElectrolysisTraderSensitivity extends Agent
 
 		fuelType = FuelsTrader.readFuelType(fromInput());
 		fuelData = new FuelData(fuelType);
+
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 
 		registrationData = HydrogenSupportClient.buildRegistration(fromInput().getOptionalGroup(GROUP_SUPPORT));
 		call(this::registerAtForecaster).on(SensitivityForecastClient.Products.ForecastRegistration);
@@ -252,7 +261,7 @@ public class ElectrolysisTraderSensitivity extends Agent
 		store(OutputColumns.AwardedEnergyInMWH, awardedEnergyInMWH);
 		store(Outputs.ProducedHydrogenInMWH, lastProducedHydrogenInMWH);
 		store(Outputs.VariableCostsInEUR, costsInEUR);
-		// TODO: Add new interface AssetOwner that includes AnnualCostReport and Outputs, cf. FlexibilityTrader
+		costAndRevenueLogger.addCost(costsInEUR);
 	}
 
 	/** Send award total to {@link SensitivityForecastProvider}
@@ -283,6 +292,7 @@ public class ElectrolysisTraderSensitivity extends Agent
 		Message message = CommUtils.getExactlyOneEntry(messages);
 		double cost = readFuelBillMessage(message);
 		store(Outputs.ReceivedMoneyForHydrogenInEUR, -cost);
+		costAndRevenueLogger.addRevenue(-cost);
 	}
 
 	@Override
@@ -299,5 +309,25 @@ public class ElectrolysisTraderSensitivity extends Agent
 	private void sendSupportPayoutRequest(ArrayList<Message> __, List<Contract> contracts) {
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		fulfilNext(contract, new AmountAtTime(lastClearingTime, lastProducedHydrogenInMWH));
+	}
+
+	@Override
+	public void logSupportPayment(double supportPaymentInEUR) {
+		costAndRevenueLogger.addRevenue(supportPaymentInEUR);
+	}
+
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return annualCost;
+	}
+
+	@Override
+	public double getInstalledCapacityInMW() {
+		return electrolyzer.getPeakPower(now());
+	}
+
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
 	}
 }

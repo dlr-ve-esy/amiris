@@ -3661,6 +3661,7 @@ AgentTypes:
 
   ElectrolysisTraderSensitivity:
     Attributes:
+      Refinancing: *AnnualCostCalculator_G_Refinancing
       FuelType: *FuelsTrader_A_FuelType
       Device: *Electrolyzer_G_Device
       Dispatch:
@@ -3758,6 +3759,8 @@ AgentTypes:
       Bids: *DamTrader_P_Bids
       SupportInfoRequest: *HydrogenSupportClient_P_SupportInfoRequest
       SupportPayoutRequest: *HydrogenSupportClient_P_SupportPayoutRequest
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       OfferedElectricityPriceInEURperMWH:
         MetaData:
@@ -3798,3 +3801,11 @@ AgentTypes:
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
       ReceivedHydrogenSupportInEUR: *HydrogenSupportClient_O_ReceivedHydrogenSupportInEUR
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+    MetaData:
+      description: "Trader that operates an electrolyser unit to convert electricity to hydrogen. It considers impacts onto the electricity market of own dispatch and that of competing flexibility units."
+      subject: [{name: "flexibility", "@id": "OEO_00360007"}, {name: "trader", "@id": "OEO_00040005"}, {name: "water electrolysis process", "@id": "OEO_00010219"}]
+      keywords: ["electricity", "trading", "flexibility", "electrolysis"]

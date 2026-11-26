@@ -2,13 +2,19 @@
 
 SPDX-License-Identifier: Apache-2.0 -->
 # Changelog
-## [5.1.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.0) - tba.
+## [5.1.1](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.1) - 2026-11-26
+### Fixed
+- Fix syntax error in schema.yaml #283 (@dlr-ach, @dlr-cjs)
+
+## [5.1.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.0) - 2026-11-24
 ### Changed
 - codemeta: updated affiliation of Nitsch to BOKU University #269 (@dlr_fn)
 - README: add user logo #272 (@LeonardWilleke)
 
 ### Added
 - Add support output for `RenewablePlantOperator` #215 (@dlr_jk)
+- `ElectrolysisTraderSensitivity`: Implement new agent #255 (@dlr-cjs, @dlr_jk)
+- Add `VariableCostInEURperMWH` to `ElectrolysisTrader`s #255 (@dlr-cjs, @dlr_jk)
 - Policy: Add remuneration switch for hours with negative prices #271 #275 (@dlr_jk, @dlr-cjs)
 - Add new Ability `AssetOwner` #280 (@dlr-cjs)
 - CI: check update of `codemeta.json` on release #278 (@dlr-cjs)

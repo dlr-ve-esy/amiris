@@ -53,7 +53,7 @@ public interface HydrogenSupportClient extends AgentAbility {
 	 * @param input group related to the hydrogen policy, can be null if no such group
 	 * @return registration message to a {@link HydrogenSupportProvider} regarding the policy, or null if input is null
 	 * @throws MissingDataException in case mandatory parameters are missing */
-	public static HydrogenPolicyRegistration getRegistration(ParameterData input) throws MissingDataException {
+	public static HydrogenPolicyRegistration buildRegistration(ParameterData input) throws MissingDataException {
 		if (input != null) {
 			return new HydrogenPolicyRegistration(HydrogenSupportProvider.readSet(input),
 					input.getEnum(PARAM_INSTRUMENT, SupportInstrument.class));

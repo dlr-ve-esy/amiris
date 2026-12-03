@@ -135,6 +135,8 @@ public class ElectrolysisTraderSensitivity extends Agent
 		call(this::digestSupportInfo).onAndUse(HydrogenSupportProvider.Products.SupportInfo);
 		call(this::sendSupportPayoutRequest).on(HydrogenSupportClient.Products.SupportPayoutRequest);
 		call(this::digestSupportPayout).onAndUse(HydrogenSupportProvider.Products.SupportPayout);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
 	}
 
 	/** Send registration information to {@link SensitivityForecastProvider}

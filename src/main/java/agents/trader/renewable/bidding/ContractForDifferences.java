@@ -19,8 +19,7 @@ public class ContractForDifferences extends PremiumBased implements BiddingStrat
 	 * 
 	 * @param input from config
 	 * @throws MissingDataException if any required input is missing */
-	public ContractForDifferences(ParameterData input)
-			throws MissingDataException {
+	public ContractForDifferences(ParameterData input) throws MissingDataException {
 		super(input);
 	}
 

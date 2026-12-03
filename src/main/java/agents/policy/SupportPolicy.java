@@ -156,6 +156,7 @@ public class SupportPolicy extends Agent {
 				SupportRequestData supportRequest = message.getDataItemOfType(SupportRequestData.class);
 				EnergyCarrier energyCarrier = setPolicies.getEnergyCarrier(supportRequest.setType);
 				double marketValue = marketData.calcMarketValue(energyCarrier, supportRequest.accountingPeriod);
+
 				fulfilNext(contract, calcSupportPerRequest(supportRequest, marketValue));
 			}
 		}
@@ -174,8 +175,10 @@ public class SupportPolicy extends Agent {
 		double marketPremium = policyItem.isTypeOfMarketPremium() ? infeedSupportRateInEURperMWH : 0;
 		double capacityInMW = policyItem.calcEligibleCapacity(request);
 		double capacitySupportRateInEURperMW = policyItem.calcCapacitySupportRate(request.accountingPeriod);
+		double dynamicPaymentCorrectionInEUR = policyItem.calcDynamicPaymentCorrectionInEUR(request.accountingPeriod,
+				marketPremium, marketData.getEnergyPrices(), request.infeed);
 		double supportPayoutInEUR = infeedInMWH * infeedSupportRateInEURperMWH
-				+ capacityInMW * capacitySupportRateInEURperMW;
+				+ capacityInMW * capacitySupportRateInEURperMW + dynamicPaymentCorrectionInEUR;
 		return new SupportResponseData(request, supportPayoutInEUR, marketPremium);
 	}
 

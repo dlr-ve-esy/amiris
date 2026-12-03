@@ -20,10 +20,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class FinancialCfd extends PolicyItem {
-	static final Tree parameters = Make.newTree().optional()
-			.add(premiumParam,
-					Make.newSeries("ReferenceYieldProfile")
-							.help("Yield profile of the reference plant to calculate payback obligation from its market revenues"))
+	static final String PARAM_YIELD = "ReferenceYieldProfile";
+
+	static final Tree parameters = Make.newTree().optional().add(premiumParamBuilder, Make.newSeries(PARAM_YIELD))
 			.buildTree();
 
 	private TimeSeries referenceYieldProfile;
@@ -31,8 +30,8 @@ public class FinancialCfd extends PolicyItem {
 
 	@Override
 	protected void setDataFromConfig(ParameterData group) throws MissingDataException {
-		referenceYieldProfile = group.getTimeSeries("ReferenceYieldProfile");
-		premiumPerMW = group.getTimeSeries("Premium");
+		referenceYieldProfile = group.getTimeSeries(PARAM_YIELD);
+		premiumPerMW = group.getTimeSeries(PARAM_PREMIUM);
 	}
 
 	@Override
@@ -84,5 +83,11 @@ public class FinancialCfd extends PolicyItem {
 	@Override
 	public boolean isTypeOfMarketPremium() {
 		return false;
+	}
+	
+	@Override
+	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
+			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {
+		return 0;
 	}
 }

@@ -5,7 +5,7 @@
 # Available Products
 
 * `AnnualCostReport`: Report annual costs (not sent to other agents, but calculated within an agent)
-* `CostRevenueReport`: Report on variable cost and revenues
+* `CostRevenueReport`: Report on variable cost and revenues (not sent to other agents, but calculated within an agent)
 
 # Outputs
 

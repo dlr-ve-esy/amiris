@@ -6,6 +6,7 @@ package agents.trader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import agents.endUser.EndUserTariff;
 import agents.flexibility.BidSchedule;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
@@ -29,7 +30,6 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 
 /** Offers load adjustment possibilities of a {@link LoadShiftingPortfolio} at the energy exchange
  * 

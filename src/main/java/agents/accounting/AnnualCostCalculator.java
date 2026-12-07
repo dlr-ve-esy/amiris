@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 German Aerospace Center <amiris@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
-package accounting;
+package agents.accounting;
 
 import de.dlr.gitlab.fame.agent.input.Make;
 import de.dlr.gitlab.fame.agent.input.ParameterData;

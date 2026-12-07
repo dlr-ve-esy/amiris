@@ -6,6 +6,7 @@ package agents.trader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import agents.endUser.EndUserTariff;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
 import agents.forecast.DamForecastProvider;
@@ -44,7 +45,6 @@ import de.dlr.gitlab.fame.time.Constants.Interval;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeSpan;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 
 /** Buys electricity for a portfolio of heat pumps at the EnergyExchange
  * 

@@ -5,9 +5,9 @@ package agents.plantOperator;
 
 import java.util.ArrayList;
 import java.util.List;
-import accounting.AnnualCostCalculator;
-import accounting.AssetOwner;
-import accounting.CostAndRevenueLogger;
+import agents.accounting.AnnualCostCalculator;
+import agents.accounting.AssetOwner;
+import agents.accounting.CostAndRevenueLogger;
 import agents.trader.Trader;
 import communications.message.AmountAtTime;
 import communications.message.ContractualPayout;

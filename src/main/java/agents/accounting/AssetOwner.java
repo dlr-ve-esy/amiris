@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 German Aerospace Center <amiris@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
-package accounting;
+package agents.accounting;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,16 +17,16 @@ import de.dlr.gitlab.fame.service.output.Output;
  * @author Christoph Schimeczek */
 public interface AssetOwner extends AgentAbility {
 	@Product
-	enum Products {
+	public static enum Products {
 		/** Report annual costs (not sent to other agents, but calculated within an agent) */
 		AnnualCostReport,
 		/** Report variable cost and revenues */
-		CostRevenueReport,
+		CostRevenueReport
 	}
 
 	/** Output columns of {@link FlexibilityTrader}s */
 	@Output
-	enum Outputs {
+	public static enum Outputs {
 		/** Fixed operation and maintenance costs in EUR */
 		FixedCostsInEUR,
 		/** Investment annuity in EUR */

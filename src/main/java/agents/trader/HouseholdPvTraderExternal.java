@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import agents.endUser.EndUserTariff;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
 import agents.forecast.DamForecastProvider;
@@ -33,7 +34,6 @@ import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 
 /** This agent sells and buys electricity at the EnergyExchange. It models the aggregated behaviours of a cluster of households
  * with PV and battery storage. The actual agent behaviour is not calculated but rather predicted via requesting a pre-trained ML

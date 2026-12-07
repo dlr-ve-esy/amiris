@@ -5,9 +5,9 @@ package agents.trader;
 
 import java.util.ArrayList;
 import java.util.List;
-import accounting.AnnualCostCalculator;
-import accounting.AssetOwner;
-import accounting.CostAndRevenueLogger;
+import agents.accounting.AnnualCostCalculator;
+import agents.accounting.AssetOwner;
+import agents.accounting.CostAndRevenueLogger;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
 import agents.markets.DayAheadMarket;

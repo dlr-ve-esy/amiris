@@ -43,7 +43,6 @@ import de.dlr.gitlab.fame.agent.input.Make;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.communication.CommUtils;
 import de.dlr.gitlab.fame.communication.Contract;
-import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimeStamp;
@@ -60,13 +59,6 @@ public class GreenHydrogenTrader extends Trader
 		implements FuelsTrader, PowerPlantScheduler, GreenHydrogenProducer, HydrogenSupportClient, AssetOwner {
 	static final String ERR_MULTIPLE_TIMES = ": Cannot prepare Bids for multiple time steps";
 
-	/** Available products */
-	@Product
-	public static enum Products {
-		/** Report annual costs (not sent to other agents, but calculated within trader class) */
-		AnnualCostReport,
-	}
-
 	@Input public static final GroupBuilder parameters = Make.newTree().add(FuelsTrader.fuelTypeParameter)
 			.addAs("Device", Electrolyzer.parameters).addAs(AnnualCostCalculator.GROUP_NAME, AnnualCostCalculator.parameters)
 			.addAs("Support", HydrogenSupportClient.parameters);
@@ -77,12 +69,6 @@ public class GreenHydrogenTrader extends Trader
 		ProducedHydrogenInMWH,
 		/** Surplus electricity generation offered to the day-ahead market in MWh */
 		OfferedSurplusEnergyInMWH,
-		/** Variable operation and maintenance costs in EUR */
-		VariableCostsInEUR,
-		/** Fixed operation and maintenance costs */
-		FixedCostsInEUR,
-		/** Annual share of investment cost */
-		InvestmentAnnuityInEUR,
 		/** Total received money for selling hydrogen in EUR */
 		ReceivedMoneyForHydrogenInEUR,
 	}

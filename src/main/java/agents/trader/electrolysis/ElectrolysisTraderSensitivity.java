@@ -82,8 +82,7 @@ public class ElectrolysisTraderSensitivity extends Agent
 		ReceivedMoneyForHydrogenInEUR,
 		DispatchMultiplier,
 		OfferedChargePriceInEURperMWH,
-		ElectricityPricePredictionInEURperMWH,
-		VariableCostsInEUR,
+		ElectricityPricePredictionInEURperMWH
 	}
 
 	private final AnnualCostCalculator annualCost;
@@ -262,7 +261,6 @@ public class ElectrolysisTraderSensitivity extends Agent
 
 		store(OutputColumns.AwardedEnergyInMWH, awardedEnergyInMWH);
 		store(Outputs.ProducedHydrogenInMWH, lastProducedHydrogenInMWH);
-		store(Outputs.VariableCostsInEUR, costsInEUR);
 		costAndRevenueLogger.addCost(costsInEUR);
 	}
 

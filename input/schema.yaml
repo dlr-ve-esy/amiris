@@ -484,6 +484,7 @@ AgentTypes:
               MinimumRevenueInEURperMWH:
                 AttributeType: time_series
                 Mandatory: true
+                List: false
                 Default: 0.
                 MetaData:
                   unit: EUR/MWh

@@ -68,6 +68,7 @@ public class SupportPolicy extends Agent {
 					.addAs(SupportInstrument.MPFIX.name(), Mpfix.parameters)
 					.addAs(SupportInstrument.MPVAR.name(), Mpvar.parameters)
 					.addAs(SupportInstrument.CFD.name(), Cfd.parameters)
+					.addAs(SupportInstrument.CFD_DYNAMIC_CLAWBACK.name(), CfdDynamicClawback.parameters)
 					.addAs(SupportInstrument.CP.name(), Cp.parameters)
 					.addAs(SupportInstrument.FINANCIAL_CFD.name(), FinancialCfd.parameters));
 

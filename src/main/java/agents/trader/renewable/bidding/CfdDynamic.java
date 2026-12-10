@@ -18,7 +18,7 @@ public class CfdDynamic extends PremiumBased implements BiddingStrategy {
 	 * 
 	 * @param input from config
 	 * @throws MissingDataException if any required input is missing */
-	protected CfdDynamic(ParameterData input) throws MissingDataException {
+	public CfdDynamic(ParameterData input) throws MissingDataException {
 		super(input);
 	}
 

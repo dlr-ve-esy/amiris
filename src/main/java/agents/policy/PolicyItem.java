@@ -58,6 +58,7 @@ public abstract class PolicyItem implements Portable {
 		policyClasses.put(SupportInstrument.MPFIX, Mpfix.class);
 		policyClasses.put(SupportInstrument.MPVAR, Mpvar.class);
 		policyClasses.put(SupportInstrument.CFD, Cfd.class);
+		policyClasses.put(SupportInstrument.CFD_DYNAMIC_CLAWBACK, CfdDynamicClawback.class);
 		policyClasses.put(SupportInstrument.CP, Cp.class);
 		policyClasses.put(SupportInstrument.FINANCIAL_CFD, FinancialCfd.class);
 	}

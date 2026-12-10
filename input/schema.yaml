@@ -412,26 +412,26 @@ AgentTypes:
                 Mandatory: true
                 List: false
                 MetaData:
-                  description: "A feed-in-tariff (FIT) timeseries."
+                  description: "A feed-in tariff (FIT) timeseries."
                   unit: EUR/MWh
                   isAbout: [{name: "feed-in tariff", "@id": "OEO_00020108"}]
             MetaData:
-              description: "A feed-in-tariff (FIT)."
+              description: "A group for a TechnologySet holding the specific information about a feed-in tariff (FIT)."
               isAbout: [{name: "feed-in tariff", "@id": "OEO_00020108"}]
           MPVAR:
             AttributeType: block
             Mandatory: false
             List: false
             NestedAttributes:
-              Lcoe:
+              Lcoe: &SupportPolicy_A_Lcoe
                 AttributeType: time_series
                 Mandatory: true
                 List: false
                 MetaData:
-                  description: "A group for a TechnologySet holding the specific MPVAR information."
+                  description: "Levelised cost of electricity as proxy for the strike price."
                   unit: EUR/MWh
                   isAbout: [{name: "levelised cost of electricity", "@id": "OEO_00020127"}]
-              IsEligibleAtNegativePrices:
+              IsEligibleAtNegativePrices: &SupportPolicy_A_IsEligibleAtNegativePrices
                 AttributeType: integer
                 Mandatory: false
                 List: false
@@ -445,7 +445,7 @@ AgentTypes:
                 MetaData:
                   description: "Set to 1 if support is granted for times with negative market prices; set to 0 if support is not granted at these times."
             MetaData:
-              description: "A variable market premium."
+              description: "A group for a TechnologySet holding the specific information about a variable market premium."
               isAbout: [{name: "market premium", "@id": "OEO_00020109"}]
           MPFIX:
             AttributeType: block
@@ -457,53 +457,40 @@ AgentTypes:
                 Mandatory: true
                 List: false
                 MetaData:
-                  description: "A group for a TechnologySet holding the specific MPFIX information."
+                  description: "A TimeSeries with the fixed market premium."
                   unit: EUR/MWh
                   isAbout: [{name: "market premium", "@id": "OEO_00020109"}]
-              IsEligibleAtNegativePrices:
-                AttributeType: integer
-                Mandatory: false
-                List: false
-                Values:
-                  0:
-                    MetaData:
-                      description: "Support is not granted for times with negative market prices."
-                  1:
-                    MetaData:
-                      description: "Support is granted for times with negative market prices."
-                MetaData:
-                  description: "Set to 1 if support is granted for times with negative market prices; set to 0 if support is not granted at these times."
+              IsEligibleAtNegativePrices: *SupportPolicy_A_IsEligibleAtNegativePrices
             MetaData:
-              description: "A fixed market premium."
+              description: "A group for a TechnologySet holding the specific information about a fixed market premium."
               isAbout: [{name: "market premium", "@id": "OEO_00020109"}]
           CFD:
             AttributeType: block
             Mandatory: false
             List: false
             NestedAttributes:
-              Lcoe:
+              Lcoe: *SupportPolicy_A_Lcoe
+              IsEligibleAtNegativePrices: *SupportPolicy_A_IsEligibleAtNegativePrices 
+            MetaData:
+              description: "A group for a TechnologySet holding the specific information about a two-way contract for difference (CfD)."
+              isAbout: [{name: "economic instrument", "@id": "OEO_00010456"}]
+          CFD_DYNAMIC_CLAWBACK:
+            AttributeType: block
+            Mandatory: false
+            List: false
+            NestedAttributes:
+              Lcoe: *SupportPolicy_A_Lcoe
+              IsEligibleAtNegativePrices: *SupportPolicy_A_IsEligibleAtNegativePrices
+              MinimumRevenueInEURperMWH:
                 AttributeType: time_series
                 Mandatory: true
-                List: false
+                Default: 0.
                 MetaData:
-                  description: "A TimeSeries with the Lcoe used as the value to be applied in a variable ex post market premium scheme."
                   unit: EUR/MWh
-                  isAbout: [{name: "levelised cost of electricity", "@id": "OEO_00020127"}]
-              IsEligibleAtNegativePrices:
-                AttributeType: integer
-                Mandatory: false
-                List: false
-                Values:
-                  0:
-                    MetaData:
-                      description: "Support is not granted for times with negative market prices."
-                  1:
-                    MetaData:
-                      description: "Support is granted for times with negative market prices."
-                MetaData:
-                  description: "Set to 1 if support is granted for times with negative market prices; set to 0 if support is not granted at these times."
+                  description: "Minimum revenue granted in case dynamic clawback is effective; Clawback obligation is effective for all prices above this value."
+                  isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
             MetaData:
-              description: "A group for a TechnologySet holding the specific CFD information."
+              description: "A group for a TechnologySet holding the specific information about a two-way contract for difference (CfD) with dynamic clawback."
               isAbout: [{name: "economic instrument", "@id": "OEO_00010456"}]
           CP:
             AttributeType: block
@@ -564,7 +551,7 @@ AgentTypes:
           unit: EUR/MWh
           isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
     MetaData:
-      description: "SupportPolicy administers support payments for renewable generators. Payments are made to an AggregatorTrader who passes them to a RenewablePlantOperator. Current support policies are a feed-in tariff (FIT), a variable market premium (MPVAR), a fixed market premium (MPFIX), contracts for differences (CFD), and a capacity premium (CP)."
+      description: "SupportPolicy administers support payments for renewable generators. Payments are made to an AggregatorTrader who passes them to a RenewablePlantOperator. Current support policies are a feed-in tariff (FIT), a variable market premium (MPVAR), a fixed market premium (MPFIX), contracts for difference (CFD), contracts for difference including dynamic clawback (CFD_DYNAMIC_CLAWBACK), a capacity premium (CP), and financial contracts for difference (FIN_CFD)."
       subject: [{name: "economic instrument", "@id": "OEO_00010456"}]
       keywords: ["electricity", "policy instrument", "support", "monetary"]
 
@@ -1096,7 +1083,7 @@ AgentTypes:
           unit: MWh
           isAbout: [{name: "yield profile", "@id": "OEO_00140139"}, {name: "electrical energy", "@id": "OEO_00000139"}]
     MetaData:
-      description: "The RenewableTrader is an AggregatorTrader which markets plants eligible for support other than FIT. It trades energy of associated power plants at the EnergyExchange. It is kind of a direct marketer which markets generation that is either under a market premium scheme (MPVAR, MPFIX), a capacity premium scheme (CP) a contracts for differences scheme (CFD)."
+      description: "The RenewableTrader is an AggregatorTrader which markets plants eligible for support other than FIT. It trades energy of associated power plants at the EnergyExchange. It is kind of a direct marketer which markets generation that is either under a market premium scheme (MPVAR, MPFIX), a capacity premium scheme (CP) a contracts for difference scheme (CFD, CFD_DYNAMIC_CLAWBACK) or a financial contracts for difference scheme (FIN_CFD)."
       subject: [{name: "trader", "@id": "OEO_00040005"}]
       keywords: ["electricity", "renewable power plant", "trading", "supply", "support instrument"]
 
@@ -1521,6 +1508,10 @@ AgentTypes:
           CFD:
             MetaData:
               description: "A contracts for differences (CFD) scheme, building on MPVAR"
+              isAbout: [{name: "economic instrument", "@id": "OEO_00010456"}]
+          CFD_DYNAMIC_CLAWBACK:
+            MetaData:
+              description: "A contracts for differences (CFD) scheme, including dynamic clawback"
               isAbout: [{name: "economic instrument", "@id": "OEO_00010456"}]
           CP:
             MetaData:

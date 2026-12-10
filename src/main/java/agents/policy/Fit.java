@@ -21,9 +21,9 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * @author Johannes Kochems, Christoph Schimeczek */
 public class Fit extends PolicyItem {
 	static final String PARAM_FIT = "TsFit";
-	
+
 	static final Tree parameters = Make.newTree().optional().add(Make.newSeries(PARAM_FIT)).buildTree();
-	
+
 	/** The time series containing the FIT applicable in EUR/MWh */
 	private TimeSeries tsFit;
 
@@ -78,7 +78,7 @@ public class Fit extends PolicyItem {
 	public boolean isTypeOfMarketPremium() {
 		return false;
 	}
-	
+
 	@Override
 	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
 			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {

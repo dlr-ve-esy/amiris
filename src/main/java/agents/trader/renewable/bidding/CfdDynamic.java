@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 German Aerospace Center <amiris@dlr.de>
+//
+// SPDX-License-Identifier: Apache-2.0
 package agents.trader.renewable.bidding;
 
 import agents.policy.CfdDynamicClawback;

@@ -22,7 +22,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 public class Mpfix extends PolicyItem {
 	static final String ERR_NEGATIVE_PREMIUM = "Fixed market premium was negative at: ";
 
-	static final Tree parameters = Make.newTree().optional().add(premiumParamBuilder, eligibleAtNegativePricesParamBuilder).buildTree();
+	static final Tree parameters = Make.newTree().optional()
+			.add(premiumParamBuilder, eligibleAtNegativePricesParamBuilder).buildTree();
 
 	/** The fixed market premium in EUR/MWh */
 	private TimeSeries premium;
@@ -105,7 +106,7 @@ public class Mpfix extends PolicyItem {
 	public boolean isTypeOfMarketPremium() {
 		return true;
 	}
-	
+
 	@Override
 	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
 			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {

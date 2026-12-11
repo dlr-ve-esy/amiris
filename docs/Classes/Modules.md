@@ -1,7 +1,8 @@
 Internal states or decision logics of agents 
 
 * Accounting
-  *  [AnnualCostCalculator](./Modules/AnnualCostCalculator.md)
+  * [AnnualCostCalculator](./Modules/AnnualCostCalculator.md)
+  * [CostAndRevenueLogger](./Modules/CostAndRevenueLogger.md)
 * Conventional
   * [Portfolio](./Modules/Portfolio.md)
   * [PowerPlant](./Modules/PowerPlant.md)

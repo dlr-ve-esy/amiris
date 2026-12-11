@@ -36,6 +36,8 @@ Thus, an appropriate bid is placed on the [DayAheadMarket](./DayAheadMarket.md) 
 * [DayAheadMarket](./DayAheadMarket.md) sends `Bids` and receives `GateClosureInfo`, `Awards`
 * [HydrogenSupportProvider](..Abilities/HydrogenSupportProvider.md) sends `SupportInfoRequest`, `SupportPayoutRequest` and receives `SupportInfo`, `SupportPayout`
 
+see also [AssetOwner](../Abilities/AssetOwner.md)
+
 # Dependencies
 
 * [PowerPlantScheduler](../Abilities/PowerPlantScheduler.md)
@@ -46,12 +48,14 @@ Thus, an appropriate bid is placed on the [DayAheadMarket](./DayAheadMarket.md) 
 * [FuelsMarket](./FuelsMarket.md)
 * [DayAheadMarket](./DayAheadMarket.md)
 * [HydrogenSupportProvider](../Abilities/HydrogenSupportProvider.md)
+* [AssetOwner](../Abilities/AssetOwner.md)
 
 # Input from file
 
 * `FuelType`: string, defined in [FuelsTrader](../Abilities/FuelsTrader.md) fuel type, i.e. hydrogen
 * `Device`: Group, defined in [Electrolyzer](../Modules/Electrolyzer.md) covering technical details of the electrolyzing device to administrate
 * `Support`: Optional group, defined in [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md) covering hydrogen support details
+* `Refinancing`: Optional group, defined in [AnnualCostCalculator](../Modules/AnnualCostCalculator.md) covering investment and fixed cost
 
 # Input from environment
 
@@ -64,21 +68,20 @@ Thus, an appropriate bid is placed on the [DayAheadMarket](./DayAheadMarket.md) 
 # Simulation outputs
 
 * `ProducedHydrogenInMWH`: Amount of green hydrogen produced in this period using the electrolysis unit in MWh
-* `VariableCostsInEUR`: Variable operation and maintenance costs in EUR
-* `FixedCostsInEUR`: Fixed cost of green hydrogen trader in EUR
-* `InvestmentAnnuityInEUR`: Investment annuity of green hydrogen trader in EUR
 * `ReceivedMoneyForHydrogenInEUR`: Total received money for selling hydrogen in EUR
 * `OfferedSurplusEnergyInMWH`: Surplus electricity generation offered to the day-ahead market in MWh
 
-See also [GreenHydrogenProducer](../Abilities/GreenHydrogenProducer.md), and [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md)
+See also [GreenHydrogenProducer](../Abilities/GreenHydrogenProducer.md), [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md), and [AssetOwner](../Abilities/AssetOwner.md)
 
 # Available Products
 
-See [GreenHydrogenProducer](../Abilities/GreenHydrogenProducer.md), and [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md)
+See [GreenHydrogenProducer](../Abilities/GreenHydrogenProducer.md), [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md), and [AssetOwner](../Abilities/AssetOwner.md)
 
 # Submodules
 
 * [Electrolyzer](../Modules/Electrolyzer.md)
+* [AnnualCostCalculator](../Modules/AnnualCostCalculator.md)
+* [CostAndRevenueLogger](../Modules/CostAndRevenueLogger.md)
 
 # Messages
 
@@ -106,3 +109,4 @@ See also [FuelsTrader](../Abilities/FuelsTrader.md), and [HydrogenSupportClient]
 * [VariableRenewableOperator](./VariableRenewableOperator.md)
 * [HydrogenSupportPolicy](./HydrogenSupportPolicy.md)
 * [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md)
+* [AssetOwner](../Abilities/AssetOwner.md)

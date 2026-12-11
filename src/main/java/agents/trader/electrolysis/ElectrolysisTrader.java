@@ -191,17 +191,14 @@ public class ElectrolysisTrader extends FlexibilityTrader
 	protected void digestAwards(ArrayList<Message> messages, List<Contract> contracts) {
 		Message awardMessage = CommUtils.getExactlyOneEntry(messages);
 		AwardData award = awardMessage.getDataItemOfType(AwardData.class);
-
-		double awardedEnergyInMWH = award.demandEnergyInMWH;
-		double costs = award.powerPriceInEURperMWH * awardedEnergyInMWH;
 		lastClearingTime = award.beginOfDeliveryInterval;
-
-		lastProducedHydrogenInMWH = electrolyzer.calcProducedHydrogenOneHour(awardedEnergyInMWH, lastClearingTime);
+		lastProducedHydrogenInMWH = electrolyzer.calcProducedHydrogenOneHour(award.demandEnergyInMWH, lastClearingTime);
 		strategist.updateProducedHydrogenTotal(lastProducedHydrogenInMWH);
 
-		store(OutputColumns.AwardedEnergyInMWH, awardedEnergyInMWH);
+		costAndRevenueLogger.addCost(award.powerPriceInEURperMWH * award.demandEnergyInMWH);
+
+		store(OutputColumns.AwardedEnergyInMWH, award.demandEnergyInMWH);
 		store(Outputs.ProducedHydrogenInMWH, lastProducedHydrogenInMWH);
-		store(FlexibilityTrader.Outputs.VariableCostsInEUR, costs);
 	}
 
 	/** Sells hydrogen at fuels market using a "negative purchase" message
@@ -222,10 +219,11 @@ public class ElectrolysisTrader extends FlexibilityTrader
 		Message message = CommUtils.getExactlyOneEntry(messages);
 		double cost = readFuelBillMessage(message);
 		store(Outputs.ReceivedMoneyForHydrogenInEUR, -cost);
+		costAndRevenueLogger.addRevenue(-cost);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return electrolyzer.getPeakPower(now());
 	}
 
@@ -249,5 +247,10 @@ public class ElectrolysisTrader extends FlexibilityTrader
 	private void sendSupportPayoutRequest(ArrayList<Message> __, List<Contract> contracts) {
 		Contract contract = CommUtils.getExactlyOneEntry(contracts);
 		fulfilNext(contract, new AmountAtTime(lastClearingTime, lastProducedHydrogenInMWH));
+	}
+
+	@Override
+	public void logSupportPayment(double supportPaymentInEUR) {
+		costAndRevenueLogger.addRevenue(supportPaymentInEUR);
 	}
 }

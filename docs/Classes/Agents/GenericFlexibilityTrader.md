@@ -25,6 +25,7 @@ GFT is a [SensitivityForecastClient](../Abilities/SensitivityForecastClient.md) 
 * [StateManager](../Modules/StateManager.md)
 * [BidScheduler](../Modules/BidScheduler.md)
 * [BidSchedule](../Modules/BidSchedule.md)
+* [CostAndRevenueLogger](../Modules/CostAndRevenueLogger.md)
 
 # Input from file
 
@@ -37,14 +38,14 @@ GFT joins individual input groups of its submodules:
 
 # Simulation outputs
 
-* `ReceivedMoneyInEUR`: Total received money in EUR
 * `OfferedChargePriceInEURperMWH`: Offered price for buying electricity in EUR/MWh
 * `OfferedDischargePriceInEURperMWH`: Offered price for selling electricity in EUR/MWh
 * `AwardedChargeEnergyInMWH`: Amount of actually purchased energy in MWh
 * `AwardedDischargeEnergyInMWH`: Amount of actually sold energy in MWh
 * `StoredEnergyInMWH`: Energy stored in MWh at in the `GenericDevice` at the end of this time step
-* `VariableCostsInEUR`: Sum of variable costs in EUR that occurred in this time step
 * `ElectricityPricePredictionInEURperMWH`: Assumed electricity price in the next market clearing event based on forecast + flexibility dispatch
+
+see also [AssetOwner](../Abilities/AssetOwner.md)
 
 # Contracts
 
@@ -52,9 +53,11 @@ GFT joins individual input groups of its submodules:
 * GFT sends `Bids` to [DayAheadMarket](./DayAheadMarket.md) and receives `Awards`.
 * GFT send `SensitivityForecastRequest`s to [SensitivityForecastProvider](../Abilities/SensitivityForecastProvider.md) and receives `SensitivityForecast`s.
 
+see also [AssetOwner](../Abilities/AssetOwner.md)
+
 # Available Products
 
-See [Trader](./Trader.md) and [ForecastClient](../Abilities/DamForecastClient.md).
+See [Trader](./Trader.md), [ForecastClient](../Abilities/DamForecastClient.md), and [AssetOwner](../Abilities/AssetOwner.md)
 
 # Submodules
 
@@ -80,9 +83,14 @@ See [Dependencies](#dependencies)
 * [StateManager](../Modules/StateManager.md)
 * [BidScheduler](../Modules/BidScheduler.md)
 * [BidSchedule](../Modules/BidSchedule.md)
+* [AssetOwner](../Abilities/AssetOwner.md)
 
 # History
 
+## v5.2
+
+implements ability `AssetOwner`
+
 ## v4.1
 
-`GenericFlexibilityTrader` gained the output field `ElectricityPricePredictionInEURperMWH`.
+gains output field `ElectricityPricePredictionInEURperMWH`

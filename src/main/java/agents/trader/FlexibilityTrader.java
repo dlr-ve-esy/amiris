@@ -5,7 +5,9 @@ package agents.trader;
 
 import java.util.ArrayList;
 import java.util.List;
-import accounting.AnnualCostCalculator;
+import agents.accounting.AnnualCostCalculator;
+import agents.accounting.AssetOwner;
+import agents.accounting.CostAndRevenueLogger;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
 import agents.markets.DayAheadMarket;
@@ -22,40 +24,19 @@ import de.dlr.gitlab.fame.agent.input.Make;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.communication.CommUtils;
 import de.dlr.gitlab.fame.communication.Contract;
-import de.dlr.gitlab.fame.communication.Product;
 import de.dlr.gitlab.fame.communication.message.Message;
-import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 /** A type of Trader that also operates a flexibility asset, e.g. storage device or flexible heat pump
  *
  * @author Christoph Schimeczek */
-public abstract class FlexibilityTrader extends Trader implements DamForecastClient {
-	@Input public static final GroupBuilder parameters = Make.newTree().addAs("Refinancing",
+public abstract class FlexibilityTrader extends Trader implements DamForecastClient, AssetOwner {
+	@Input public static final GroupBuilder parameters = Make.newTree().addAs(AnnualCostCalculator.GROUP_NAME,
 			AnnualCostCalculator.parameters);
 
-	/** Products of {@link FlexibilityTrader}s */
-	@Product
-	public static enum Products {
-		/** Report annual costs (not sent to other agents, but calculated within an agent) */
-		AnnualCostReport,
-	}
-
-	/** Output columns of {@link FlexibilityTrader}s */
-	@Output
-	protected static enum Outputs {
-		/** Fixed operation and maintenance costs in EUR */
-		FixedCostsInEUR,
-		/** Investment annuity in EUR */
-		InvestmentAnnuityInEUR,
-		/** Variable operation and maintenance costs in EUR */
-		VariableCostsInEUR,
-		/** Total received money in EUR */
-		ReceivedMoneyInEUR
-	}
-
-	private AnnualCostCalculator annualCost;
+	private final AnnualCostCalculator annualCost;
+	protected final CostAndRevenueLogger costAndRevenueLogger = new CostAndRevenueLogger();
 
 	/** Creates a {@link FlexibilityTrader}
 	 * 
@@ -63,24 +44,21 @@ public abstract class FlexibilityTrader extends Trader implements DamForecastCli
 	 * @throws MissingDataException if any required data is not provided */
 	public FlexibilityTrader(DataProvider dataProvider) throws MissingDataException {
 		super(dataProvider);
-		annualCost = AnnualCostCalculator.build(fromInput(), "Refinancing");
+		annualCost = AnnualCostCalculator.build(fromInput(), AnnualCostCalculator.GROUP_NAME);
 
-		call(this::reportCosts).on(Products.AnnualCostReport);
+		call(this::reportAnnualCosts).on(AssetOwner.Products.AnnualCostReport);
+		call(this::reportCostAndRevenue).on(AssetOwner.Products.CostRevenueReport);
 	}
 
-	/** Write annual costs to output; To trigger contract {@link FlexibilityTrader} with itself
-	 * 
-	 * @param input not used
-	 * @param contracts not used */
-	protected void reportCosts(ArrayList<Message> input, List<Contract> contracts) {
-		store(Outputs.InvestmentAnnuityInEUR, annualCost.calcInvestmentAnnuityInEUR(getInstalledCapacityInMW()));
-		store(Outputs.FixedCostsInEUR, annualCost.calcFixedCostInEUR(getInstalledCapacityInMW()));
+	@Override
+	public AnnualCostCalculator getAnnualCostCalculator() {
+		return annualCost;
 	}
 
-	/** Return installed capacity of the operated flexibility device
-	 * 
-	 * @return installed capacity in MW */
-	protected abstract double getInstalledCapacityInMW();
+	@Override
+	public CostAndRevenueLogger getCostAndRevenueLogger() {
+		return costAndRevenueLogger;
+	}
 
 	/** Requests a forecast from a contracted Forecaster. The type of forecast (either {@link MeritOrderMessage} or PriceForecast)
 	 * is determined by the contract.

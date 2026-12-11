@@ -101,5 +101,13 @@ public interface HydrogenSupportClient extends AgentAbility {
 	public default void digestSupportPayout(ArrayList<Message> messages, List<Contract> __) {
 		AmountAtTime support = CommUtils.getExactlyOneEntry(messages).getDataItemOfType(AmountAtTime.class);
 		store(Outputs.ReceivedHydrogenSupportInEUR, support.amount);
+		logSupportPayment(support.amount);
 	}
+
+	/** Logs given support payments for hydrogen production; support payments are written to output when
+	 * {@link #digestSupportPayout(ArrayList, List)} is called; provide a non-empty implementation if access to the actual payment
+	 * is required.
+	 * 
+	 * @param supportPaymentInEUR to be logged */
+	public void logSupportPayment(double supportPaymentInEUR);
 }

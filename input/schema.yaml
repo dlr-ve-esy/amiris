@@ -908,29 +908,32 @@ AgentTypes:
       PriceForecastRequest: &ForecastClient_P_PriceForecastRequest
         MetaData:
           description: "Requests for price-forecasts"
-      AnnualCostReport: &FlexibilityTrader_P_AnnualCostReport
+      AnnualCostReport: &AssetOwner_P_AnnualCostReport
         MetaData:
           description: "Report annual costs (not sent to other agents, but calculated within an agent)"
+      CostRevenueReport: &AssetOwner_P_CostRevenueReport
+        MetaData:
+          description: "Report variable cost and revenues"
     Outputs:
       OfferedEnergyInMWH: *DamTrader_O_OfferedEnergy
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
-      FixedCostsInEUR: &FlexibilityTrader_O_FixedCosts
+      FixedCostsInEUR: &AssetOwner_O_FixedCosts
         MetaData:
           description: "Fixed operation and maintenance costs in EUR"
           unit: EUR
           isAbout: [{name: "fixed cost", "@id": "OEO_00020168"}]
-      InvestmentAnnuityInEUR: &FlexibilityTrader_O_InvestmentAnnuity
+      InvestmentAnnuityInEUR: &AssetOwner_O_InvestmentAnnuity
         MetaData:
           description: "Annual share of investment cost"
           unit: EUR/a
           isAbout: [{name: "investment cost", "@id": "OEO_00020167"}]
-      VariableCostsInEUR: &FlexibilityTrader_O_VariableCosts
+      VariableCostsInEUR: &AssetOwner_O_VariableCosts
         MetaData:
           description: "Variable operation and maintenance costs in EUR"
           unit: EUR
           isAbout: [{name: "variable production cost", "@id": "OEO_00020146"}]
-      ReceivedMoneyInEUR: &FlexibilityTrader_O_ReceivedMoney
+      ReceivedMoneyInEUR: &AssetOwner_O_ReceivedMoney
         MetaData:
           description: "Total received money in EUR"
           unit: EUR
@@ -1393,9 +1396,8 @@ AgentTypes:
         MetaData:
           description: "A forecast for the marginal cost(s) of the power plant(s)"
           isAbout: [{name: "marginal cost", "@id": "OEO_00040008"}, {name: "forecast", "@id": "OEO_00010411"}]
-      AnnualCostReport: &PPO_P_AnnualCostReport
-        MetaData:
-          description: "The annual cost report"
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       FuelPriceForecastRequest: &FuelsTrader_P_FuelPriceForecastRequest
         MetaData:
           description: "Request for a price forecast at a given time and for a given fuel."
@@ -1431,26 +1433,10 @@ AgentTypes:
           description: "Electricity offered for production"
           unit: MWh
           isAbout: [{name: "bid", "@id": "OEO_00140121"}, {name: "energy value", "@id": "OEO_00050019"}]
-      ReceivedMoneyInEUR: &PPO_O_ReceivedMoney
-        MetaData:
-          description: "Money received"
-          unit: EUR
-          isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
-      VariableCostsInEUR: &PPO_O_VariableCosts
-        MetaData:
-          description: "Variable operation and maintenance costs"
-          unit: EUR
-          isAbout: [{name: "variable cost", "@id": "OEO_00020145"}]
-      FixedCostsInEUR: &PPO_O_FixedCosts
-        MetaData:
-          description: "Fixed operation and maintenance costs"
-          unit: EUR
-          isAbout: [{name: "fixed cost", "@id": "OEO_00020168"}]
-      InvestmentAnnuityInEUR: &PPO_O_InvestmentAnnuity
-        MetaData:
-          description: "Annual share of investment cost"
-          unit: EUR/a
-          isAbout: [{name: "investment cost", "@id": "OEO_00020167"}]
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
       DispatchedEnergyInMWHperPlant:
         MetaData:
           description: "Energy production in MWh per time interval and power plant"
@@ -1483,6 +1469,7 @@ AgentTypes:
 
   VariableRenewableOperator:
     Attributes:
+      Refinancing: *AnnualCostCalculator_G_Refinancing
       PolicySet: &RPO_A_Set
         AttributeType: string_set
         Mandatory: false
@@ -1557,17 +1544,18 @@ AgentTypes:
     Products:
       MarginalCost: *PPO_P_MarginalCost
       MarginalCostForecast: *PPO_P_MarginalCostForecast
-      AnnualCostReport: *PPO_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       SetRegistration: &RPO_P_SetRegistration
         MetaData:
           description: "A registration message to the marketing agent"
     Outputs:
       AwardedEnergyInMWH: *PPO_O_AwardedEnergy
       OfferedEnergyInMWH: *PPO_O_OfferedEnergy
-      ReceivedMoneyInEUR: *PPO_O_ReceivedMoney
-      VariableCostsInEUR: *PPO_O_VariableCosts
-      FixedCostsInEUR: *PPO_O_FixedCosts
-      InvestmentAnnuityInEUR: *PPO_O_InvestmentAnnuity
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
     MetaData:
       description: "The VariableRenewableOperator is a RenewablePlantOperator for renewable plants with a variable yield profile."
       subject: [{name: "power plant operator", "@id": "OEO_00140130"}]
@@ -1593,7 +1581,8 @@ AgentTypes:
     Products:
       MarginalCost: *PPO_P_MarginalCost
       MarginalCostForecast: *PPO_P_MarginalCostForecast
-      AnnualCostReport: *PPO_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       SetRegistration: *RPO_P_SetRegistration
       PpaInformation: &VRPOP_P_PpaInformation
         MetaData:
@@ -1608,10 +1597,10 @@ AgentTypes:
     Outputs:
       AwardedEnergyInMWH: *PPO_O_AwardedEnergy
       OfferedEnergyInMWH: *PPO_O_OfferedEnergy
-      ReceivedMoneyInEUR: *PPO_O_ReceivedMoney
-      VariableCostsInEUR: *PPO_O_VariableCosts
-      FixedCostsInEUR: *PPO_O_FixedCosts
-      InvestmentAnnuityInEUR: *PPO_O_InvestmentAnnuity
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
     MetaData:
       description: "The VariablePpaContractee is a power plant operating on variable renewable energy sources, fulfilling a single private purchase agreement (PPA) to market its energy"
       subject: [{name: "power plant operator", "@id": "OEO_00140130"}]
@@ -1659,15 +1648,16 @@ AgentTypes:
     Products:
       MarginalCost: *PPO_P_MarginalCost
       MarginalCostForecast: *PPO_P_MarginalCostForecast
-      AnnualCostReport: *PPO_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       SetRegistration: *RPO_P_SetRegistration
     Outputs:
       AwardedEnergyInMWH: *PPO_O_AwardedEnergy
       OfferedEnergyInMWH: *PPO_O_OfferedEnergy
-      ReceivedMoneyInEUR: *PPO_O_ReceivedMoney
-      VariableCostsInEUR: *PPO_O_VariableCosts
-      FixedCostsInEUR: *PPO_O_FixedCosts
-      InvestmentAnnuityInEUR: *PPO_O_InvestmentAnnuity
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
     MetaData:
       description: "The Biogas Agent is a renewable RenewablePlantOperator. It burns biogas produced in local bioreactors using combustion engines to generate electricity. The plant is assumed to have either a constant electricity output, or to have flexible electricity generation utilising short-term biogas buffer storages."
       subject: [{name: "power plant operator", "@id": "OEO_00140130"}]
@@ -2078,7 +2068,8 @@ AgentTypes:
       Bids: *DamTrader_P_Bids
       BidsForecast: *Trader_P_BidsForecast
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
-      AnnualCostReport: *FlexibilityTrader_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       FuelPriceForecastRequest: *FuelsTrader_P_FuelPriceForecastRequest
       FuelPriceRequest: *FuelsTrader_P_FuelPriceRequest
       FuelBid: *FuelsTrader_P_FuelBid
@@ -2092,10 +2083,10 @@ AgentTypes:
       OfferedEnergyInMWH: *DamTrader_O_OfferedEnergy
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
-      FixedCostsInEUR: *FlexibilityTrader_O_FixedCosts
-      InvestmentAnnuityInEUR: *FlexibilityTrader_O_InvestmentAnnuity
-      VariableCostsInEUR: *FlexibilityTrader_O_VariableCosts
-      ReceivedMoneyInEUR: *FlexibilityTrader_O_ReceivedMoney
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       ReceivedMoneyForHydrogenInEUR: &ElectrolysisTrader_O_ReceivedMoneyForHydrogen
         MetaData:
           description: "Total received money for selling hydrogen in EUR"
@@ -2135,7 +2126,8 @@ AgentTypes:
       PpaInformationForecastRequest: &GreenHydrogenProducer_P_PpaInformationForecastRequest
         MetaData:
           description: "Request for available power and price at a future time from a renewable power plant operator contracted via a Power Purchase Agreement"
-      AnnualCostReport: *FlexibilityTrader_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       FuelPriceForecastRequest: *FuelsTrader_P_FuelPriceForecastRequest
       FuelPriceRequest: *FuelsTrader_P_FuelPriceRequest
       FuelBid: *FuelsTrader_P_FuelBid
@@ -2156,11 +2148,10 @@ AgentTypes:
           description: "Amount of green hydrogen produced in this period using the electrolysis unit"
           unit: MWh
           isAbout: [{name: "hydrogen", "@id": "OEO_00000220"}, {name: "fuel production", "@id": "OEO_00010420"}]
-      VariableCostsInEUR:
-        MetaData:
-          description: "Variable operation and maintenance costs in EUR"
-          unit: EUR
-          isAbout: [{name: "variable cost", "@id": "OEO_00020145"}]
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       ReceivedMoneyForHydrogenInEUR:
         MetaData:
           description: "Total received money for selling hydrogen in EUR"
@@ -2186,6 +2177,7 @@ AgentTypes:
 
   LoadShiftingTrader:
     Attributes:
+      Refinancing: *AnnualCostCalculator_G_Refinancing
       LoadShiftingPortfolio:
         AttributeType: block
         Mandatory: true
@@ -2566,6 +2558,8 @@ AgentTypes:
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
       GateClosureForward: *TraderWithClients_P_GateClosureForward
       ForecastRequestForward: *TraderWithClients_P_ForecastRequestForward
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       OfferedUpshiftPowerInMW:
         MetaData:
@@ -2607,16 +2601,10 @@ AgentTypes:
           description: "number of consecutive hours for which the load shifting portfolio has already been shifted into one direction (upwards or downwards), i.e. for which the (fictitious) load shifting energy storage level is already unbalanced"
           unit: h
           isAbout: [{name: "time span", "@id": "OEO_00030035"}]
-      RevenuesInEUR:
-        MetaData:
-          description: "revenues from marketing power in the course of a downshift (load decrease)"
-          unit: EUR
-          isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
-      CostsInEUR:
-        MetaData:
-          description: "total costs for load shifting comprising costs for purchasing power in the course of an upshift (load increase) as well as variable costs for load shifting"
-          unit: EUR
-          isAbout: [{name: "cost", "@id": "OEO_00040009"}]
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       VariableShiftingCostsInEUR:
         MetaData:
           description: "variable costs for load shifting"
@@ -2670,7 +2658,8 @@ AgentTypes:
       Bids: *DamTrader_P_Bids
       BidsForecast: *Trader_P_BidsForecast
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
-      AnnualCostReport: *FlexibilityTrader_P_AnnualCostReport
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
       FuelPriceForecastRequest: *FuelsTrader_P_FuelPriceForecastRequest
       FuelPriceRequest: *FuelsTrader_P_FuelPriceRequest
       FuelBid: *FuelsTrader_P_FuelBid
@@ -2685,10 +2674,10 @@ AgentTypes:
       OfferedEnergyInMWH: *DamTrader_O_OfferedEnergy
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
-      FixedCostsInEUR: *FlexibilityTrader_O_FixedCosts
-      InvestmentAnnuityInEUR: *FlexibilityTrader_O_InvestmentAnnuity
-      VariableCostsInEUR: *FlexibilityTrader_O_VariableCosts
-      ReceivedMoneyInEUR: *FlexibilityTrader_O_ReceivedMoney
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       OfferedEnergyPriceInEURperMWH: *ElectrolysisTrader_O_OfferedElectricityPrice
       ProducedHydrogenInMWH: *ElectrolysisTrader_O_ProducedHydrogen
       ConsumedElectricityInMWH: *GreenHydrogenProducer_O_ConsumedElectricity
@@ -2945,12 +2934,19 @@ AgentTypes:
               unit: kW
       Policy: *EndUserTariff_G_Policy
       BusinessModel: *EndUserTariff_G_BusinessModel
+      Refinancing: *AnnualCostCalculator_G_Refinancing
     Products:
       Bids: *DamTrader_P_Bids
       MeritOrderForecastRequest: *ForecastClient_P_MeritOrderForecastRequest
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney      
       COP:
         MetaData:
           description: "Coefficient of performance of heat pump."
@@ -3241,20 +3237,16 @@ AgentTypes:
         MetaData:
           description: "Request for a sensitivity forecast, specifying a time for which the forecast is required"
       Bids: *DamTrader_P_Bids
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       OfferedEnergyInMWH: *DamTrader_O_OfferedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
-      VariableCostsInEUR:
-        MetaData:
-          description: "Variable operation and maintenance costs in EUR"
-          unit: EUR
-          isAbout: [{name: "variable cost", "@id": "OEO_00020145"}]
-      ReceivedMoneyInEUR:
-        MetaData:
-          description: "Total received money in EUR"
-          unit: EUR
-          isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       OfferedChargePriceInEURperMWH:
         MetaData:
           description: "Offered price for charging in EUR per MWh"
@@ -3427,6 +3419,7 @@ AgentTypes:
     Products:
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
       Bids: *DamTrader_P_Bids
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       AwardedDemandInMWH:
         MetaData:
@@ -3438,6 +3431,8 @@ AgentTypes:
           description: "Amount of energy awarded in MWh to be provided by households to the grid"
           unit: MWh
           isAbout: [{name: "award", "@id": "OEO_00140122"}, {name: "electrical energy", "@id": "OEO_00000139"}]
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
     MetaData:
       description: "This trader sells and buys electricity generated by or required by households that have a installed generation device (e.g. photovoltaics) and an electricity storage unit."
       subject: [{name: "household sector", "@id": "OEO_00000214"}, {name: "trader", "@id": "OEO_00040005"}, {name: "PV panel", "@id": "OEO_00000348"}]
@@ -3548,6 +3543,7 @@ AgentTypes:
     Products:
       PriceForecastRequest: *ForecastClient_P_PriceForecastRequest
       Bids: *DamTrader_P_Bids
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       OfferedChargePriceInEURperMWH:
         MetaData:
@@ -3574,6 +3570,8 @@ AgentTypes:
           description: "Energy in MWh currently stored in the electric vehicles"
           unit: MWh
           isAbout: [{name: "electrical energy", "@id": "OEO_00000139"}]
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
     MetaData:
       description: "A Trader that sells and buys energy utilising a fleet of electric vehicles."
       subject: [{name: "household sector", "@id": "OEO_00000214"}, {name: "trader", "@id": "OEO_00040005"}, {name: "battery electric vehicle", "@id": "OEO_00010024"}]
@@ -3582,6 +3580,7 @@ AgentTypes:
 
   HeuristicStorageTrader:
     Attributes:
+      Refinancing: *AnnualCostCalculator_G_Refinancing
       Device: *GenericDevice_G_Device
       SchedulingHorizonInHours:
         MetaData:
@@ -3619,20 +3618,16 @@ AgentTypes:
       NetAward: *SensitivityForecastClient_P_NetAward
       SensitivityRequest: *SensitivityForecastClient_P_SensitivityRequest
       Bids: *DamTrader_P_Bids
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport      
     Outputs:
       OfferedEnergyInMWH: *DamTrader_O_OfferedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
-      VariableCostsInEUR:
-        MetaData:
-          description: "Variable operation and maintenance costs in EUR"
-          unit: EUR
-          isAbout: [{name: "variable production cost", "@id": "OEO_00020146"}]
-      ReceivedMoneyInEUR:
-        MetaData:
-          description: "Total received money in EUR"
-          unit: EUR
-          isAbout: [{name: "market revenue", "@id": "OEO_00020128"}]
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
       OfferedChargePriceInEURperMWH:
         MetaData:
           description: "Offered price for charging in EUR per MWh"
@@ -3666,6 +3661,7 @@ AgentTypes:
 
   ElectrolysisTraderSensitivity:
     Attributes:
+      Refinancing: *AnnualCostCalculator_G_Refinancing
       FuelType: *FuelsTrader_A_FuelType
       Device: *Electrolyzer_G_Device
       Dispatch:
@@ -3763,6 +3759,8 @@ AgentTypes:
       Bids: *DamTrader_P_Bids
       SupportInfoRequest: *HydrogenSupportClient_P_SupportInfoRequest
       SupportPayoutRequest: *HydrogenSupportClient_P_SupportPayoutRequest
+      AnnualCostReport: *AssetOwner_P_AnnualCostReport
+      CostRevenueReport: *AssetOwner_P_CostRevenueReport
     Outputs:
       OfferedElectricityPriceInEURperMWH:
         MetaData:
@@ -3803,3 +3801,11 @@ AgentTypes:
       AwardedEnergyInMWH: *DamTrader_O_AwardedEnergy
       RequestedEnergyInMWH: *DamTrader_O_RequestedEnergy
       ReceivedHydrogenSupportInEUR: *HydrogenSupportClient_O_ReceivedHydrogenSupportInEUR
+      FixedCostsInEUR: *AssetOwner_O_FixedCosts
+      InvestmentAnnuityInEUR: *AssetOwner_O_InvestmentAnnuity
+      VariableCostsInEUR: *AssetOwner_O_VariableCosts
+      ReceivedMoneyInEUR: *AssetOwner_O_ReceivedMoney
+    MetaData:
+      description: "Trader that operates an electrolyser unit to convert electricity to hydrogen. It considers impacts onto the electricity market of own dispatch and that of competing flexibility units."
+      subject: [{name: "flexibility", "@id": "OEO_00360007"}, {name: "trader", "@id": "OEO_00040005"}, {name: "water electrolysis process", "@id": "OEO_00010219"}]
+      keywords: ["electricity", "trading", "flexibility", "electrolysis"]

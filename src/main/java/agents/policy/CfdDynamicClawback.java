@@ -126,8 +126,9 @@ public class CfdDynamicClawback extends PolicyItem {
 	private double calcSpecificPaymentCorrectionInEURperMWH(double marketPremiumInEURperMWH,
 			double marketPriceInEURperMWH, double minRevenueInEUR) {
 		if (marketPriceInEURperMWH - minRevenueInEUR < -marketPremiumInEURperMWH) {
-			if (marketPriceInEURperMWH > minRevenueInEUR) {
-				return -marketPremiumInEURperMWH - (marketPriceInEURperMWH - minRevenueInEUR);
+			if (marketPriceInEURperMWH >= 0) {
+				double correction = -marketPremiumInEURperMWH - (marketPriceInEURperMWH - minRevenueInEUR);
+				return Math.min(-marketPremiumInEURperMWH, correction);
 			}
 		}
 		return 0;

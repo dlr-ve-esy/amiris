@@ -20,7 +20,7 @@ public interface AssetOwner extends AgentAbility {
 	public static enum Products {
 		/** Report annual costs (not sent to other agents, but calculated within an agent) */
 		AnnualCostReport,
-		/** Report variable cost and revenues */
+		/** Report variable cost and revenues (not sent to other agents, but calculated within an agent) */
 		CostRevenueReport
 	}
 

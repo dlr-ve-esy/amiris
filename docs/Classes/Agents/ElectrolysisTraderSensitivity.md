@@ -1,7 +1,7 @@
 ﻿# 42 words
 
 `ElectrolysisTraderSensitivity` is a trader that demands electricity and produces hydrogen from it via a flexible electrolysis unit.
-It is a [SensitivityForecastClient](./SensitivityForecastClient.md) that uses sensitivity forecasts to consider competition of flexibility options and estimate its joint market impact with other flexibility options.
+It is a [SensitivityForecastClient](../Abilities/SensitivityForecastClient.md) that uses sensitivity forecasts to consider competition of flexibility options and estimate its joint market impact with other flexibility options.
 
 # Details
 
@@ -20,9 +20,12 @@ ElectrolysisTraderSensitivity requires contracts with:
 * [FuelsMarket](./FuelsMarket.md): Send `FuelPriceForecastRequest` and `FuelBid`; receive `FuelPriceForecast` and `FuelBill`
 * [HydrogenSupportPolicy](./HydrogenSupportPolicy.md): Send `SupportInfoRequest`, `SupportPayoutRequest`; receive `SupportInfo`, `SupportPayout`
 
+see also [AssetOwner](../Abilities/AssetOwner.md)
+
 # Dependencies
 
 * [SensitivityForecaster](./SensitivityForecaster.md)
+* [DayAheadMarket](./DayAheadMarket)
 * [FuelsMarket](./FuelsMarket.md)
 * [HydrogenSupportProvider](../Abilities/HydrogenSupportProvider.md)
 
@@ -31,6 +34,7 @@ ElectrolysisTraderSensitivity requires contracts with:
 * `Device`: Group, defined in [Electrolyzer](../Modules/Electrolyzer.md) covering technical details of the electrolyzer device
 * `Strategy`: Group defined in [ElectrolyzerStrategist](../Modules/ElectrolyzerStrategist(Sensitivity).md) with strategy parameters
 * `Support`: Optional group, defined in [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md) covering hydrogen support details
+* `Refinancing`: Optional group, defined in [AssetOwner](../Abilities/AssetOwner.md) addressing annual cost assessment
 
 # Input from environment
 
@@ -50,7 +54,7 @@ See
 * `ElectricityPricePredictionInEURperMWH`: Assumed electricity price in the next market clearing event based on forecast + flexibility dispatch
 * `VariableCostsInEUR`: Variable operation and maintenance costs in EUR
 
-See also [DayAheadMarketTrader](../Abilities/DayAheadMarketTrader.md) and [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md).
+See also [DayAheadMarketTrader](../Abilities/DayAheadMarketTrader.md), [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md), and [AssetOwner](../Abilities/AssetOwner.md).
 
 # Messages
 
@@ -66,3 +70,4 @@ See [SensitivityForecastClient](../Abilities/SensitivityForecastClient.md), [Day
 * [FuelsTrader](../Abilities/FuelsTrader.md)
 * [HydrogenSupportPolicy](./HydrogenSupportPolicy.md)
 * [HydrogenSupportClient](../Abilities/HydrogenSupportClient.md)
+* [AssetOwner](../Abilities/AssetOwner.md)

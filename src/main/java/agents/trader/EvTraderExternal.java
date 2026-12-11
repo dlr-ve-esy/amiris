@@ -156,18 +156,17 @@ public class EvTraderExternal extends FlexibilityTrader {
 		double awardedDischargePower = awards.getDataItemOfType(AwardData.class).supplyEnergyInMWH;
 		double externalPowerDelta = awardedChargePower - awardedDischargePower;
 		double powerPrice = awards.getDataItemOfType(AwardData.class).powerPriceInEURperMWH;
-		double revenues = powerPrice * awardedDischargePower;
-		double costs = powerPrice * awardedChargePower;
+
+		costAndRevenueLogger.addRevenue(powerPrice * awardedDischargePower);
+		costAndRevenueLogger.addCost(powerPrice * awardedChargePower);
 
 		store(OutputFields.AwardedDischargeEnergyInMWH, awardedDischargePower);
 		store(OutputFields.AwardedChargeEnergyInMWH, awardedChargePower);
 		store(OutputColumns.AwardedEnergyInMWH, externalPowerDelta);
-		store(Outputs.ReceivedMoneyInEUR, revenues);
-		store(Outputs.VariableCostsInEUR, costs);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return 0;
 	}
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2026 German Aerospace Center <amiris@dlr.de>
 //
 // SPDX-License-Identifier: Apache-2.0
-package endUser;
+package agents.endUser;
 
 import java.util.EnumMap;
 import de.dlr.gitlab.fame.agent.input.GroupBuilder;

@@ -323,7 +323,7 @@ public class ConventionalPlantOperator extends PowerPlantOperator implements Fue
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return portfolio.getInstalledCapacityInMW(now());
 	}
 

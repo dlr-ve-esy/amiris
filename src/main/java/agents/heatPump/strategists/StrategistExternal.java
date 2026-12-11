@@ -4,6 +4,7 @@
 package agents.heatPump.strategists;
 
 import java.util.ArrayList;
+import agents.endUser.EndUserTariff;
 import agents.heatPump.HeatPump;
 import agents.heatPump.HeatingInputData;
 import agents.heatPump.StrategyParameters;
@@ -16,7 +17,6 @@ import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.time.TimePeriod;
-import endUser.EndUserTariff;
 import util.UrlModelService;
 
 /** Creates a cost-optimal HeatPumpSchedule according to real-time prices, which is endogenously calculated by a heat pump

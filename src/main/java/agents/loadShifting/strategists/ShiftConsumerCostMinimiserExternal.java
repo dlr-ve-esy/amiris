@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package agents.loadShifting.strategists;
 
+import agents.endUser.EndUserTariff;
 import agents.loadShifting.LoadShiftingPortfolio;
 import agents.loadShifting.strategists.OptimisationInputs.Solver;
 import agents.markets.meritOrder.Constants;
@@ -16,7 +17,6 @@ import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 import util.UrlModelService;
 
 /** Determines a scheduling strategy for a {@link LoadShiftingPortfolio} in order to minimise overall costs for energy

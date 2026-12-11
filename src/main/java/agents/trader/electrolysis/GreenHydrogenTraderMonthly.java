@@ -13,7 +13,6 @@ import agents.markets.DayAheadMarket;
 import agents.markets.meritOrder.Bid;
 import agents.plantOperator.PowerPlantScheduler;
 import agents.plantOperator.renewable.VariableRenewableOperatorPpa;
-import agents.trader.FlexibilityTrader;
 import communications.message.AmountAtTime;
 import communications.message.AwardData;
 import communications.message.ClearingTimes;
@@ -161,11 +160,12 @@ public class GreenHydrogenTraderMonthly extends ElectrolysisTrader implements Gr
 
 	/** stores costs and revenues from purchasing and selling electricity */
 	private void logElectricityCostsAndRevenues(PpaInformation ppa, AwardData award) {
-		double ppaCosts = ppa.yieldPotentialInMWH * ppa.priceInEURperMWH;
-		double marketCosts = award.powerPriceInEURperMWH * award.demandEnergyInMWH;
-		double marketRevenue = award.powerPriceInEURperMWH * award.supplyEnergyInMWH;
-		store(FlexibilityTrader.Outputs.VariableCostsInEUR, ppaCosts + marketCosts);
-		store(GreenHydrogenProducer.Outputs.ReceivedMoneyForElectricityInEUR, marketRevenue);
+		double ppaCost = ppa.yieldPotentialInMWH * ppa.priceInEURperMWH;
+		double electricityCost = award.powerPriceInEURperMWH * award.demandEnergyInMWH;
+		double electricityRevenue = award.powerPriceInEURperMWH * award.supplyEnergyInMWH;
+		store(GreenHydrogenProducer.Outputs.ReceivedMoneyForElectricityInEUR, electricityRevenue);
+		costAndRevenueLogger.addCost(ppaCost + electricityCost);
+		costAndRevenueLogger.addRevenue(electricityRevenue);
 	}
 
 	/** Assigns PPA client the amount of electricity to produce

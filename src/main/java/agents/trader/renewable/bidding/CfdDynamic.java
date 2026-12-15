@@ -28,15 +28,27 @@ public class CfdDynamic extends PremiumBased implements BiddingStrategy {
 		assertMaxNumberOfNegativeHoursFeasible(cfd.getMaxNumberOfNegativeHours());
 		double expectedMarketPremium = calcExpectedMarketPremium(clientData, time, SupportInstrument.CFD_DYNAMIC_CLAWBACK);
 		int negativeHourRisk = calcPreviousNegativeHours(time) + 1;
+		boolean isEligible = cfd.isEligible(negativeHourRisk);
+		double minimumRevenue = cfd.getMinimumRevenueInEURperMWH(time);
+		return calcBiddingPrice(expectedMarketPremium, marginalCostInEURperMWH, isEligible, minimumRevenue);
+	}
 
+	/** Return bidding price based on provided market situation parameters
+	 * 
+	 * @param expectedMarketPremium positive (support payment) or negative (clawback)
+	 * @param marginalCostInEURperMWH of producing electricity
+	 * @param isEligible true if support will be paid even if the next clearing results in negative prices
+	 * @param minimumRevenue as guaranteed by the CfD scheme
+	 * @return bidding price in EUR per MWH */
+	static double calcBiddingPrice(double expectedMarketPremium, double marginalCostInEURperMWH, boolean isEligible,
+			double minimumRevenue) {
 		if (expectedMarketPremium >= 0) {
-			if (cfd.isEligible(negativeHourRisk)) {
+			if (isEligible) {
 				return marginalCostInEURperMWH - expectedMarketPremium;
 			} else {
 				return Math.max(0, marginalCostInEURperMWH - expectedMarketPremium);
 			}
 		} else {
-			double minimumRevenue = cfd.getMinimumRevenueInEURperMWH(time);
 			if (minimumRevenue >= marginalCostInEURperMWH) {
 				return marginalCostInEURperMWH;
 			} else {

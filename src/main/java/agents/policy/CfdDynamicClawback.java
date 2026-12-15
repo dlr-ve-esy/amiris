@@ -18,8 +18,9 @@ import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
 
 public class CfdDynamicClawback extends PolicyItem {
-	private static final String PARAM_MINIMUM_REVENUE = "MinimumRevenueInEURperMWH";
+	static final String ERR_NEGATIVE_MINIMUM = "CfdDynamicClawback: Minimum revenue must not be negative but was: ";
 
+	static final String PARAM_MINIMUM_REVENUE = "MinimumRevenueInEURperMWH";
 	static final Tree parameters = Make.newTree().optional()
 			.add(lcoeParamBuilder, eligibleAtNegativePricesParamBuilder, Make.newSeries(PARAM_MINIMUM_REVENUE)).buildTree();
 
@@ -66,7 +67,11 @@ public class CfdDynamicClawback extends PolicyItem {
 	 * @param time at which to evaluate
 	 * @return minimum revenue granted at given time in EUR per MWh */
 	public double getMinimumRevenueInEURperMWH(TimeStamp time) {
-		return minimumRevenueInEURperMWH.getValueLinear(time);
+		double minRevenue = minimumRevenueInEURperMWH.getValueLinear(time);
+		if (minRevenue < 0) {
+			throw new RuntimeException(ERR_NEGATIVE_MINIMUM + minRevenue);
+		}
+		return minRevenue;
 	}
 
 	/** Returns true if given number of hours with negative prices is below or equal their maximum allowed value
@@ -114,7 +119,7 @@ public class CfdDynamicClawback extends PolicyItem {
 				if (time.isGreaterEqualTo(accountingPeriod.getStartTime())
 						&& time.isLessEqualTo(accountingPeriod.getLastTime())) {
 					totalCorrectionInEUR += calcSpecificPaymentCorrectionInEURperMWH(marketPremiumInEURperMWH,
-							powerPriceEntry.getValue(), minimumRevenueInEURperMWH.getValueLinear(time)) * infeedInMWH.get(time);
+							powerPriceEntry.getValue(), getMinimumRevenueInEURperMWH(time)) * infeedInMWH.get(time);
 				}
 			}
 			return totalCorrectionInEUR;

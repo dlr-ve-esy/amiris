@@ -105,10 +105,4 @@ public class Cfd extends PolicyItem {
 	public boolean isTypeOfMarketPremium() {
 		return true;
 	}
-
-	@Override
-	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
-			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {
-		return 0;
-	}
 }

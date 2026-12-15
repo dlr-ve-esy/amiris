@@ -211,6 +211,8 @@ public abstract class PolicyItem implements Portable {
 	 * @param marketPriceInEURperMWH time series of market clearing prices
 	 * @param infeedInMWH time series of awarded infeed for the client
 	 * @return total payment correction in EUR (positive values are paid out to the client) */
-	public abstract double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
-			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH);
+	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
+			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {
+		return 0;
+	}
 }

@@ -20,7 +20,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class Mpvar extends PolicyItem {
-	static final Tree parameters = Make.newTree().optional().add(lcoeParam, eligibleAtNegativePricesParam).buildTree();
+	static final Tree parameters = Make.newTree().optional().add(lcoeParamBuilder, eligibleAtNegativePricesParamBuilder)
+			.buildTree();
 
 	/** The levelised cost of electricity (value applied) */
 	private TimeSeries lcoe;
@@ -29,7 +30,7 @@ public class Mpvar extends PolicyItem {
 
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
-		lcoe = group.getTimeSeries("Lcoe");
+		lcoe = group.getTimeSeries(PARAM_LCOE);
 		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group);
 	}
 

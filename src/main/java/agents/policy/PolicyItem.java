@@ -24,9 +24,13 @@ public abstract class PolicyItem implements Portable {
 	static final String ERR_CONFIG = "Config data for Policy incomplete: ";
 	static final String ERR_INVALID_NEGATIVE = "Negative values are invalid for 'MaxNumberOfNegativeHours' - leave out if not desired! Specified value: ";
 
-	static final ParameterBuilder lcoeParam = Make.newSeries("Lcoe");
-	static final ParameterBuilder premiumParam = Make.newSeries("Premium");
-	static final ParameterBuilder eligibleAtNegativePricesParam = Make.newInt("IsEligibleAtNegativePrices").optional();
+	static final String PARAM_LCOE = "Lcoe";
+	static final String PARAM_PREMIUM = "Premium";
+	static final String PARAM_ELIGIBLE = "IsEligibleAtNegativePrices";
+
+	static final ParameterBuilder lcoeParamBuilder = Make.newSeries(PARAM_LCOE);
+	static final ParameterBuilder premiumParamBuilder = Make.newSeries(PARAM_PREMIUM);
+	static final ParameterBuilder eligibleAtNegativePricesParamBuilder = Make.newInt(PARAM_ELIGIBLE).optional();
 	private static final int INFINITE_NEGATIVE_HOURS = -1;
 
 	/** Available support instruments */
@@ -37,8 +41,10 @@ public abstract class PolicyItem implements Portable {
 		MPFIX,
 		/** A variable market premium (MPVAR); as in the German Renewable Energies Act */
 		MPVAR,
-		/** A contracts for differences (CFD) scheme, building on MPVAR */
+		/** A contract for difference (CFD) scheme, building on MPVAR */
 		CFD,
+		/** A contract for difference (CFD) scheme, building on MPVAR and limiting clawback dynamically */
+		CFD_DYNAMIC_CLAWBACK,
 		/** A capacity premium (CP) scheme */
 		CP,
 		/** A financial contract for differences (FINANCIAL_CFD) scheme */
@@ -52,6 +58,7 @@ public abstract class PolicyItem implements Portable {
 		policyClasses.put(SupportInstrument.MPFIX, Mpfix.class);
 		policyClasses.put(SupportInstrument.MPVAR, Mpvar.class);
 		policyClasses.put(SupportInstrument.CFD, Cfd.class);
+		policyClasses.put(SupportInstrument.CFD_DYNAMIC_CLAWBACK, CfdDynamicClawback.class);
 		policyClasses.put(SupportInstrument.CP, Cp.class);
 		policyClasses.put(SupportInstrument.FINANCIAL_CFD, FinancialCfd.class);
 	}
@@ -111,7 +118,7 @@ public abstract class PolicyItem implements Portable {
 	 * @param group input group containing the requested parameter
 	 * @return maxNumberOfNegativeHours converted from eligibility at negative prices */
 	protected int readMaxNumberOfNegativeHours(ParameterData group) {
-		int isEligibleAtNegativePrices = group.getIntegerOrDefault("IsEligibleAtNegativePrices", 1);
+		int isEligibleAtNegativePrices = group.getIntegerOrDefault(PARAM_ELIGIBLE, 1);
 		return isEligibleAtNegativePrices > 0 ? -1 : 0;
 	}
 
@@ -194,5 +201,18 @@ public abstract class PolicyItem implements Portable {
 			}
 			map.put(time, target);
 		}
+	}
+
+	/** Returns payment correction imposed by dynamic premium calculation considering a specific premium for every market time
+	 * interval.
+	 * 
+	 * @param accountingPeriod for which to calculate the dynamic correction
+	 * @param marketPremiumInEURperMWH average market premium of the given accounting period
+	 * @param marketPriceInEURperMWH time series of market clearing prices
+	 * @param infeedInMWH time series of awarded infeed for the client
+	 * @return total payment correction in EUR (positive values are paid out to the client) */
+	public double calcDynamicPaymentCorrectionInEUR(TimePeriod accountingPeriod, double marketPremiumInEURperMWH,
+			TreeMap<TimeStamp, Double> marketPriceInEURperMWH, TreeMap<TimeStamp, Double> infeedInMWH) {
+		return 0;
 	}
 }

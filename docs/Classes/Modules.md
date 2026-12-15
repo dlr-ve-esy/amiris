@@ -95,6 +95,7 @@ Internal states or decision logics of agents
     * [Mpvar](./Modules/Mpvar.md)
     * [Mpfix](./Modules/Mpfix.md)
     * [Cfd](./Modules/Cfd.md)
+    * [CfdDynamicClawback](./Modules/CfdDynamicClawback.md)
     * [Cp](./Modules/Cp.md)
     * [FinancialCfD](./Modules/FinancialCfd.md)
     * [SetPolicies](./Modules/SetPolicies.md)
@@ -120,6 +121,7 @@ Internal states or decision logics of agents
     * [PremiumBased](./Modules/PremiumBased.md)
     * [AtMarginalCost](./Modules/AtMarginalCost.md)
     * [ContractForDifferences](./Modules/ContractForDifferences.md)
+    * [CfDDynamic](./Modules/CfDDynamic.md)
     * [FixedPremium](./Modules/FixedPremium.md)
     * [VariablePremium](./Modules/VariablePremium.md)
 * Prediction based strategy

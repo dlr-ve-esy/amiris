@@ -22,7 +22,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
 public class Mpfix extends PolicyItem {
 	static final String ERR_NEGATIVE_PREMIUM = "Fixed market premium was negative at: ";
 
-	static final Tree parameters = Make.newTree().optional().add(premiumParam, eligibleAtNegativePricesParam).buildTree();
+	static final Tree parameters = Make.newTree().optional()
+			.add(premiumParamBuilder, eligibleAtNegativePricesParamBuilder).buildTree();
 
 	/** The fixed market premium in EUR/MWh */
 	private TimeSeries premium;
@@ -31,7 +32,7 @@ public class Mpfix extends PolicyItem {
 
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
-		premium = group.getTimeSeries("Premium");
+		premium = group.getTimeSeries(PARAM_PREMIUM);
 		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group);
 	}
 

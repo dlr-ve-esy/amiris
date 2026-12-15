@@ -20,14 +20,16 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class Fit extends PolicyItem {
-	static final Tree parameters = Make.newTree().optional().add(Make.newSeries("TsFit")).buildTree();
+	static final String PARAM_FIT = "TsFit";
+
+	static final Tree parameters = Make.newTree().optional().add(Make.newSeries(PARAM_FIT)).buildTree();
 
 	/** The time series containing the FIT applicable in EUR/MWh */
 	private TimeSeries tsFit;
 
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
-		tsFit = group.getTimeSeries("TsFit");
+		tsFit = group.getTimeSeries(PARAM_FIT);
 	}
 
 	/** required for {@link Portable}s */

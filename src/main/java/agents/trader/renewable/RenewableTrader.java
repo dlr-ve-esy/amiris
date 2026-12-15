@@ -11,6 +11,7 @@ import agents.policy.PolicyItem.SupportInstrument;
 import agents.trader.ClientData;
 import agents.trader.renewable.bidding.AtMarginalCost;
 import agents.trader.renewable.bidding.BiddingStrategy;
+import agents.trader.renewable.bidding.CfdDynamic;
 import agents.trader.renewable.bidding.ContractForDifferences;
 import agents.trader.renewable.bidding.FixedPremium;
 import agents.trader.renewable.bidding.PremiumBased;
@@ -55,6 +56,7 @@ public class RenewableTrader extends AggregatorTrader {
 		strategies.put(SupportInstrument.MPFIX, new FixedPremium(input));
 		strategies.put(SupportInstrument.MPVAR, new VariablePremium(input));
 		strategies.put(SupportInstrument.CFD, new ContractForDifferences(input));
+		strategies.put(SupportInstrument.CFD_DYNAMIC_CLAWBACK, new CfdDynamic(input));
 		strategies.put(SupportInstrument.CP, new AtMarginalCost());
 		strategies.put(SupportInstrument.FINANCIAL_CFD, new AtMarginalCost());
 	}

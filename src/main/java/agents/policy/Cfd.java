@@ -20,7 +20,8 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class Cfd extends PolicyItem {
-	static final Tree parameters = Make.newTree().optional().add(lcoeParam, eligibleAtNegativePricesParam).buildTree();
+	static final Tree parameters = Make.newTree().optional().add(lcoeParamBuilder, eligibleAtNegativePricesParamBuilder)
+			.buildTree();
 
 	/** The levelised cost of electricity (value applied) */
 	private TimeSeries lcoe;
@@ -29,7 +30,7 @@ public class Cfd extends PolicyItem {
 
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
-		lcoe = group.getTimeSeries("Lcoe");
+		lcoe = group.getTimeSeries(PARAM_LCOE);
 		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group);
 	}
 
@@ -76,7 +77,7 @@ public class Cfd extends PolicyItem {
 	 * 
 	 * @param marketValue the market value or a market value estimate
 	 * @param time at which to evaluate
-	 * @return specific contracts for differences premium in â‚¬/MWh */
+	 * @return specific contracts for differences premium in EUR/MWh */
 	public double calcCfD(double marketValue, TimeStamp time) {
 		double valueApplied = lcoe.getValueEarlierEqual(time);
 		return valueApplied - marketValue;

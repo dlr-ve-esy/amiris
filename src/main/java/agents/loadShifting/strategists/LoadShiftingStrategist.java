@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package agents.loadShifting.strategists;
 
+import agents.endUser.EndUserTariff;
 import agents.flexibility.BidSchedule;
 import agents.flexibility.Strategist;
 import agents.loadShifting.LoadShiftingPortfolio;
@@ -12,7 +13,6 @@ import de.dlr.gitlab.fame.agent.input.ParameterData;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.agent.input.Tree;
 import de.dlr.gitlab.fame.time.TimePeriod;
-import endUser.EndUserTariff;
 
 /** Creates arbitrage strategies for {@link LoadShiftingPortfolio}s
  * 

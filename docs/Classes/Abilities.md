@@ -1,5 +1,6 @@
 Interfaces for agent abilities, i.e. how they can act or interact with each other
 
+* [AssetOwner](./Abilities/AssetOwner.md)
 * [DamForecastClient](./Abilities/DamForecastClient.md)
 * [DamForecastProvider](./Abilities/DamForecastProvider.md)
 * [DayAheadMarketTrader](./Abilities/DayAheadMarketTrader.md)

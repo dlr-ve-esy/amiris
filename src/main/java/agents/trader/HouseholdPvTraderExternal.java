@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import agents.endUser.EndUserTariff;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
 import agents.forecast.DamForecastProvider;
@@ -33,7 +34,6 @@ import de.dlr.gitlab.fame.data.TimeSeries;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 
 /** This agent sells and buys electricity at the EnergyExchange. It models the aggregated behaviours of a cluster of households
  * with PV and battery storage. The actual agent behaviour is not calculated but rather predicted via requesting a pre-trained ML
@@ -155,16 +155,19 @@ public class HouseholdPvTraderExternal extends FlexibilityTrader {
 	 * @param contracts not used */
 	private void digestAwards(ArrayList<Message> input, List<Contract> contracts) {
 		Message awards = CommUtils.getExactlyOneEntry(input);
-		AwardData awardData = awards.getDataItemOfType(AwardData.class);
-		biddingStrategist.updateStorage(awardData);
-		biddingStrategist.updateLoadHistory(awardData);
+		AwardData award = awards.getDataItemOfType(AwardData.class);
+		biddingStrategist.updateStorage(award);
+		biddingStrategist.updateLoadHistory(award);
 
-		store(OutputFields.AwardedDemandInMWH, awardData.demandEnergyInMWH);
-		store(OutputFields.AwardedSupplyInMWH, awardData.supplyEnergyInMWH);
+		costAndRevenueLogger.addRevenue(award.supplyEnergyInMWH * award.powerPriceInEURperMWH);
+		costAndRevenueLogger.addCost(award.demandEnergyInMWH * award.powerPriceInEURperMWH);
+
+		store(OutputFields.AwardedDemandInMWH, award.demandEnergyInMWH);
+		store(OutputFields.AwardedSupplyInMWH, award.supplyEnergyInMWH);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return 0;
 	}
 

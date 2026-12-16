@@ -6,6 +6,7 @@ package agents.trader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import agents.endUser.EndUserTariff;
 import agents.flexibility.BidSchedule;
 import agents.flexibility.Strategist;
 import agents.forecast.DamForecastClient;
@@ -29,7 +30,6 @@ import de.dlr.gitlab.fame.communication.message.Message;
 import de.dlr.gitlab.fame.service.output.Output;
 import de.dlr.gitlab.fame.time.TimePeriod;
 import de.dlr.gitlab.fame.time.TimeStamp;
-import endUser.EndUserTariff;
 
 /** Offers load adjustment possibilities of a {@link LoadShiftingPortfolio} at the energy exchange
  * 
@@ -44,8 +44,8 @@ public class LoadShiftingTrader extends FlexibilityTrader {
 	@Output
 	private static enum OutputFields {
 		OfferedUpshiftPowerInMW, OfferedDownshiftPowerInMW, OfferedPriceInEURperMWH, AwardedUpshiftPowerInMW,
-		AwardedDownshiftPowerInMW, NetAwardedPowerInMW, StoredMWH, CurrentShiftTimeInH, RevenuesInEUR, CostsInEUR,
-		VariableShiftingCostsInEUR, ProfitInEUR, VariableShiftingCostsFromOptimiserInEUR
+		AwardedDownshiftPowerInMW, NetAwardedPowerInMW, StoredMWH, CurrentShiftTimeInH, VariableShiftingCostsInEUR,
+		ProfitInEUR, VariableShiftingCostsFromOptimiserInEUR
 	}
 
 	private final LoadShiftingPortfolio portfolio;
@@ -134,19 +134,21 @@ public class LoadShiftingTrader extends FlexibilityTrader {
 				* (awardedChargePower + awardedDischargePower) + portfolio.getProlongingCosts(powerDelta, deliveryTime);
 		costs += variableShiftingCosts;
 		portfolio.updateEnergyShiftStorageLevelAndShiftTime(powerDelta);
+
+		costAndRevenueLogger.addRevenue(revenues);
+		costAndRevenueLogger.addCost(costs);
+
 		store(OutputFields.AwardedUpshiftPowerInMW, awardedChargePower);
 		store(OutputFields.AwardedDownshiftPowerInMW, -awardedDischargePower);
 		store(OutputFields.NetAwardedPowerInMW, powerDelta);
 		store(OutputFields.StoredMWH, portfolio.getCurrentEnergyShiftStorageLevelInMWH());
 		store(OutputFields.CurrentShiftTimeInH, portfolio.getCurrentShiftTimeInHours());
-		store(OutputFields.RevenuesInEUR, revenues);
-		store(OutputFields.CostsInEUR, costs);
 		store(OutputFields.VariableShiftingCostsInEUR, variableShiftingCosts);
 		store(OutputFields.ProfitInEUR, revenues - costs);
 	}
 
 	@Override
-	protected double getInstalledCapacityInMW() {
+	public double getInstalledCapacityInMW() {
 		return portfolio.getPowerInMW();
 	}
 

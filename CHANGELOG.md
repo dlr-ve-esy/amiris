@@ -2,6 +2,15 @@
 
 SPDX-License-Identifier: Apache-2.0 -->
 # Changelog
+## [5.2.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.2.0) - 2026-12-16
+### Added
+- Policy: Add new support instrument `CFD_DYNAMIC_CLAWBACK` #284 (@dlr_jk, @dlr-cjs)
+- Add new Ability `AssetOwner` #280 (@dlr-cjs)
+
+### Changed
+- Move packages `accounting` and `endUser` into parent package `agents` !294 (@dlr-cjs)
+- Policy: Change default to "non-eligible at negative prices" for dynamic clawback #286 (@dlr-cjs)
+
 ## [5.1.1](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.1) - 2026-11-26
 ### Fixed
 - Fix syntax error in schema.yaml #283 (@dlr-ach, @dlr-cjs)

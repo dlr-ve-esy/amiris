@@ -13,7 +13,7 @@ This new action should be scheduled using a contract with itself.
 
 # Dependencies
 
-FlexibilityTrader uses [AnnualCostCalculator](../Modules/AnnualCostCalculator.md) to calculate annuities and fixed costs.
+FlexibilityTrader implements [AssetOwner](../Abilities/AssetOwner.md) to log investment annuity, fixed costs, variable costs, and revenues.
 
 # Input from file
 
@@ -26,27 +26,28 @@ See [Trader](./Trader.md)
 
 # Simulation outputs
 
-* `FixedCostsInEUR`: Fixed cost of flexible device in EUR
-* `InvestmentAnnuityInEUR`: Investment annuity of flexible device in EUR
-* `VariableCostsInEUR`: Variable cost of flexible device in EUR
-* `ReceivedMoneyInEUR`: Overall received money in EUR
-
-see also [Trader](./Trader.md)
+See [Trader](./Trader.md) and [AssetOwner](../Abilities/AssetOwner.md)
 
 # Contracts
 
 * FlexibilityTrader (Self): Execute annual cost reports and write to output
+
+See also [AssetOwner](../Abilities/AssetOwner.md)
 
 # Available Products
 
 * `MeritOrderForecastRequest`: A request for a (perfect foresight) merit order prognosis
 * `PriceForecastRequest`: A request for a (perfect foresight) electricity price prognosis
 * `AnnualCostReport` Used to trigger annual cost reporting, requires no message to be sent / received 
-See also [Trader](./Trader.md)
+
+See also [Trader](./Trader.md) and [AssetOwner](../Abilities/AssetOwner.md)
 
 # Submodules
 
-None, see also [Trader](./Trader.md)
+* [AnnualCostCalculator](../Modules/AnnualCostCalculator.md)
+* [CostAndRevenueLogger](../Modules/CostAndRevenueLogger.md)
+
+see also [Trader](./Trader.md)
 
 # Messages
 
@@ -55,4 +56,4 @@ None, see also [Trader](./Trader.md)
 # See also
 
 * [Trader](./Trader.md)
-* [AnnualCostCalculator](../Modules/AnnualCostCalculator.md)
+* [AssetOwner](../Abilities/AssetOwner.md)

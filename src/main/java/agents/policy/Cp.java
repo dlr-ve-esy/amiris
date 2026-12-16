@@ -20,14 +20,14 @@ import de.dlr.gitlab.fame.time.TimeStamp;
  * 
  * @author Johannes Kochems, Christoph Schimeczek */
 public class Cp extends PolicyItem {
-	static final Tree parameters = Make.newTree().optional().add(premiumParam).buildTree();
+	static final Tree parameters = Make.newTree().optional().add(premiumParamBuilder).buildTree();
 
 	/** The capacity premium in EUR/MW installed */
 	private TimeSeries premium;
 
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
-		premium = group.getTimeSeries("Premium");
+		premium = group.getTimeSeries(PARAM_PREMIUM);
 	}
 
 	/** required for {@link Portable}s */

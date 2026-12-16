@@ -5,6 +5,7 @@ package agents.loadShifting.strategists;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import agents.endUser.EndUserTariff;
 import agents.loadShifting.LoadShiftingPortfolio;
 import agents.loadShifting.strategists.LoadShiftStateManager.LoadShiftState;
 import agents.markets.meritOrder.sensitivities.MeritOrderSensitivity;
@@ -13,7 +14,6 @@ import agents.markets.meritOrder.sensitivities.StepPower;
 import de.dlr.gitlab.fame.agent.input.ParameterData;
 import de.dlr.gitlab.fame.agent.input.ParameterData.MissingDataException;
 import de.dlr.gitlab.fame.time.TimePeriod;
-import endUser.EndUserTariff;
 
 /** Determines a scheduling strategy for a {@link LoadShiftingPortfolio} in order to maximise profits considering end user tariffs
  * 

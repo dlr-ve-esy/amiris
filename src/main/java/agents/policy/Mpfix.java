@@ -33,7 +33,7 @@ public class Mpfix extends PolicyItem {
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
 		premium = group.getTimeSeries(PARAM_PREMIUM);
-		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group);
+		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group, true);
 	}
 
 	/** required for {@link Portable}s */

@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ### Changed
 - Move packages `accounting` and `endUser` into parent package `agents` !294 (@dlr-cjs)
+- Policy: Change default to "non-eligible at negative prices" for dynamic clawback #286 (@dlr-cjs)
 
 ## [5.1.1](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.1.1) - 2026-11-26
 ### Fixed

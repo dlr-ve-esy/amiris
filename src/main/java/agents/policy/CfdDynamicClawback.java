@@ -35,7 +35,7 @@ public class CfdDynamicClawback extends PolicyItem {
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
 		lcoe = group.getTimeSeries(PARAM_LCOE);
 		minimumRevenueInEURperMWH = group.getTimeSeries(PARAM_MINIMUM_REVENUE);
-		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group);
+		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group, false);
 	}
 
 	@Override

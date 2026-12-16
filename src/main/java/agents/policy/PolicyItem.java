@@ -116,9 +116,11 @@ public abstract class PolicyItem implements Portable {
 	 * "IsEligibleAtNegativePrices" is exposed instead.
 	 * 
 	 * @param group input group containing the requested parameter
+	 * @param defaultEligibility if true the default eligibility is set to true, otherwise is set to false
 	 * @return maxNumberOfNegativeHours converted from eligibility at negative prices */
-	protected int readMaxNumberOfNegativeHours(ParameterData group) {
-		int isEligibleAtNegativePrices = group.getIntegerOrDefault(PARAM_ELIGIBLE, 1);
+	protected int readMaxNumberOfNegativeHours(ParameterData group, boolean defaultEligibility) {
+		int defaultInt = defaultEligibility ? 1 : 0;
+		int isEligibleAtNegativePrices = group.getIntegerOrDefault(PARAM_ELIGIBLE, defaultInt);
 		return isEligibleAtNegativePrices > 0 ? -1 : 0;
 	}
 

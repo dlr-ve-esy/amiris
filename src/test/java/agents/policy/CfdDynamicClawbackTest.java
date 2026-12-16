@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static testUtils.Exceptions.assertThrowsFatalMessage;
@@ -51,7 +53,8 @@ public class CfdDynamicClawbackTest {
 
 			when(params.getTimeSeries(PolicyItem.PARAM_LCOE)).thenReturn(lcoe);
 			when(params.getTimeSeries(CfdDynamicClawback.PARAM_MINIMUM_REVENUE)).thenReturn(minRevenue);
-			when(params.getIntegerOrDefault(PolicyItem.PARAM_ELIGIBLE, 1)).thenReturn(isElegibleAtNegativePrices ? 1 : 0);
+			when(params.getIntegerOrDefault(eq(PolicyItem.PARAM_ELIGIBLE), anyInt()))
+					.thenReturn(isElegibleAtNegativePrices ? 1 : 0);
 			policy.setDataFromConfig(params);
 		} catch (MissingDataException e) {
 			throw new RuntimeException("Failed to initialise policy for testing.");

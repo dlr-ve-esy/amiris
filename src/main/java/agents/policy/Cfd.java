@@ -31,7 +31,7 @@ public class Cfd extends PolicyItem {
 	@Override
 	public void setDataFromConfig(ParameterData group) throws MissingDataException {
 		lcoe = group.getTimeSeries(PARAM_LCOE);
-		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group, false);
+		maxNumberOfNegativeHours = readMaxNumberOfNegativeHours(group, true);
 	}
 
 	/** required for {@link Portable}s */

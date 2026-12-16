@@ -1,5 +1,9 @@
 # Release version <X.Y.Z>
 
+## On Major Version Change
+
+* [ ] Update `Upgrading.md` and provide link in `Changelog.md`
+
 ## Always
 
 * [ ] Update release date, version, and link in `Changelog.md`
@@ -11,7 +15,3 @@
 * [ ] Merge feature branch to `main`
 * [ ] Merge `main` branch to `dev`
 * [ ] Create release from `main` branch - copy corresponding section of `Changelog.md` as release notes, remove name tags
-
-## On Major Version Change
-
-* [ ] Update `Upgrading.md` and provide link in `Changelog.md`

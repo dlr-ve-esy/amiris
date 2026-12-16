@@ -1,0 +1,17 @@
+version = 1
+
+[[annotations]]
+[[annotations]]
+path = ["codemeta.json"]
+SPDX-FileCopyrightText = "2025-2026 German Aerospace Center <amiris@dlr.de>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [".classpath"]
+SPDX-FileCopyrightText = "2021-2023 German Aerospace Center <amiris@dlr.de>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [".project"]
+SPDX-FileCopyrightText = "2021-2023 German Aerospace Center <amiris@dlr.de>"
+SPDX-License-Identifier = "Apache-2.0"

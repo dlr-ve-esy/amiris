@@ -3,29 +3,20 @@ The given dates and feature specifications are likely subject to change.
 We might not have funding yet to achieve all our roadmap targets - do not hesitate to contact us to draft a joint project proposal.
 Also, if you need a specific feature feel free to submit a [feature request](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/issues).
 
-## 5.1 (2026-10)
+## 5.3 (2027-02)
+
 * Agents
 * Modules
-  * ElectrolysisTrader, GreenHydrogenTraderMonthly: use SensitivityForecasts
-* Outputs
-* Products
-  * AggregatorTrader: Differentiate market revenues and support pay-out in message to clients
-* Utilities
-* Documentation
-* Framework
-
-
-## 5.2 (2026-11)
-* Agents
-* Modules
-  * Policy: Implement CfDs with cap & floor as well as dynamic claw-back
+  * GreenHydrogenTraderMonthly: use SensitivityForecasts
+  * Policy: CfDs with cap & floor
 * Outputs
 * Products
 * Utilities
 * Documentation
 * Framework
 
-## 5.3 (2026-12)
+## 5.4 (2027-03)
+
 * Agents
   * New agent: Thermal Energy Storage Power plant - stores electricity as heat and has additional heating devices
 * Modules

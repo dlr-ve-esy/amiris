@@ -2,6 +2,10 @@
 
 SPDX-License-Identifier: Apache-2.0 -->
 # Changelog
+## [5.3.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.3.0) - tba
+### Changed
+- Update Roadmap #288 (@dlr-cjs)
+
 ## [5.2.0](https://gitlab.com/dlr-ve/esy/amiris/amiris/-/releases/v5.2.0) - 2026-12-16
 ### Added
 - Policy: Add new support instrument `CFD_DYNAMIC_CLAWBACK` #284 (@dlr_jk, @dlr-cjs)
